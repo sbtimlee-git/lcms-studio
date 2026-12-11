@@ -1,0 +1,17 @@
+# Private sample data (never commit user experimental data to public repo)
+sample_data/
+*.D/
+*.zip
+lcms_studio_standalone.html
+
+# Python
+backend/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Node / Frontend build artifacts
+frontend/node_modules/
+frontend/dist/
+*.log
+.DS_Store

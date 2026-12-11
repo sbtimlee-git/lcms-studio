@@ -1,0 +1,2541 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Cpath d='M4 22h5l3-12 4 14 4-8 3 6h5' fill='none' stroke='%23fff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+<title>LCMS Studio — Agilent .D Analytical Workbench</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #64748b;
+    --blue: #2563eb;
+    --teal: #0d9488;
+    --rose: #e11d48;
+    --amber: #d97706;
+    --violet: #7c3aed;
+    --emerald: #059669;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  header {
+    position: sticky; top: 0; z-index: 30;
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 8px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-icon {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: linear-gradient(135deg, #2563eb, #0d9488);
+    display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 800; font-size: 13px;
+  }
+  .brand-title { font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 6px; }
+  .badge {
+    font-size: 10px; font-weight: 600; padding: 2px 6px; border-radius: 5px;
+    background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; white-space: nowrap;
+  }
+  .badge-teal { background: #f0fdfa; color: #0f766e; border-color: #99f6e4; }
+  .badge-amber { background: #fffbeb; color: #b45309; border-color: #fde68a; }
+  .badge-green { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+  .brand-sub { font-size: 11px; color: var(--muted); }
+
+  .tabs { display: flex; gap: 4px; background: #f1f5f9; padding: 3px; border-radius: 8px; flex-wrap: wrap; }
+  .tab-btn {
+    border: none; background: transparent; padding: 6px 11px; border-radius: 6px;
+    font-size: 12px; font-weight: 600; color: #475569; cursor: pointer; transition: 0.15s; white-space: nowrap;
+  }
+  .tab-btn:hover { color: #0f172a; }
+  .tab-btn.active { background: #fff; color: var(--blue); box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
+
+  .lang-switch {
+    display: inline-flex; align-items: center; background: #f1f5f9; padding: 2px; border-radius: 7px;
+    border: 1px solid var(--border);
+  }
+  .lang-btn {
+    border: none; background: transparent; padding: 4px 8px; border-radius: 5px;
+    font-size: 11px; font-weight: 700; color: #64748b; cursor: pointer; transition: 0.12s;
+  }
+  .lang-btn.active { background: #0f172a; color: #fff; }
+
+  .actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px; border-radius: 7px;
+    font-size: 12px; font-weight: 600; border: 1px solid var(--border); background: #fff; color: #334155;
+    cursor: pointer; transition: 0.15s; white-space: nowrap;
+  }
+  .btn:hover { background: #f8fafc; border-color: #cbd5e1; }
+  .btn-primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .btn-primary:hover { background: #1d4ed8; }
+  .btn-teal { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .btn-amber { background: var(--amber); color: #fff; border-color: var(--amber); }
+  .btn-rose { background: var(--rose); color: #fff; border-color: var(--rose); }
+  .btn-dark { background: #1e293b; color: #fff; border-color: #1e293b; }
+  .btn-sm { padding: 4px 8px; font-size: 11px; border-radius: 5px; }
+
+  .layout { display: flex; min-height: calc(100vh - 54px); max-width: 1680px; margin: 0 auto; }
+  aside {
+    width: 270px; flex-shrink: 0; background: var(--surface); border-right: 1px solid var(--border);
+    padding: 14px; display: flex; flex-direction: column; gap: 15px;
+  }
+  main { flex: 1; min-width: 0; padding: 14px; display: flex; flex-direction: column; gap: 14px; }
+  @media (max-width: 980px) {
+    .layout { flex-direction: column; }
+    aside { width: 100%; border-right: none; border-bottom: 1px solid var(--border); }
+  }
+
+  .sec-title {
+    font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+    color: var(--muted); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;
+  }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    box-shadow: 0 1px 2px rgba(15,23,42,0.03); overflow: hidden;
+  }
+  .card-head {
+    padding: 8px 12px; background: #f8fafc; border-bottom: 1px solid var(--border);
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .card-title { font-size: 12px; font-weight: 700; color: #1e293b; display: flex; align-items: center; gap: 6px; }
+  .card-body { padding: 12px; }
+
+  .sample-list { display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow-y: auto; }
+  .sample-item {
+    padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border);
+    cursor: pointer; transition: 0.12s; background: #fff; position: relative;
+  }
+  .sample-item:hover { background: #f8fafc; border-color: #cbd5e1; }
+  .sample-item.active { background: #eff6ff; border-color: #93c5fd; }
+  .sample-name { font-size: 12px; font-weight: 600; word-break: break-all; color: #0f172a; padding-right: 18px; }
+  .sample-del {
+    position: absolute; top: 7px; right: 7px; border: none; background: none; color: #94a3b8;
+    cursor: pointer; font-size: 11px; padding: 2px 4px; border-radius: 4px;
+  }
+  .sample-del:hover { color: var(--rose); background: #fff1f2; }
+  .sample-meta { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; font-size: 10px; color: var(--muted); }
+
+  .chk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .chk-box {
+    display: flex; align-items: center; gap: 6px; padding: 5px 8px;
+    border: 1px solid var(--border); border-radius: 6px; cursor: pointer; font-size: 12px;
+  }
+  .ctrl-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; margin-top: 8px; }
+  input[type="range"] { width: 100%; accent-color: var(--blue); margin-top: 3px; }
+  input[type="text"], input[type="number"], select {
+    padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 12px; background: #fff; color: var(--text);
+  }
+  input[type="text"]:focus, input[type="number"]:focus, select:focus {
+    outline: none; border-color: var(--blue); box-shadow: 0 0 0 2px rgba(37,99,235,0.15);
+  }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 99px;
+    font-size: 11px; font-weight: 600; border: 1px solid var(--border); background: #fff; cursor: pointer;
+  }
+  .chip-x { border: none; background: none; cursor: pointer; color: inherit; font-weight: 700; padding: 0 2px; }
+
+  .canvas-wrap { position: relative; width: 100%; user-select: none; }
+  canvas { display: block; width: 100%; height: 100%; }
+  .tooltip {
+    position: absolute; pointer-events: none; z-index: 15; display: none;
+    background: rgba(15, 23, 42, 0.92); color: #fff; padding: 6px 9px; border-radius: 6px;
+    font-size: 11px; line-height: 1.45; white-space: nowrap; box-shadow: 0 4px 12px rgba(0,0,0,0.18);
+  }
+
+  .split-2 { display: grid; grid-template-columns: 7fr 5fr; gap: 14px; }
+  .split-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  @media (max-width: 1180px) {
+    .split-2 { grid-template-columns: 1fr; }
+    .split-3 { grid-template-columns: 1fr; }
+  }
+
+  .tbl-wrap { overflow-x: auto; max-height: 310px; overflow-y: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { padding: 6px 9px; text-align: left; border-bottom: 1px solid #f1f5f9; }
+  th { position: sticky; top: 0; background: #f8fafc; font-size: 11px; font-weight: 700; color: var(--muted); border-bottom: 1px solid var(--border); z-index: 2; white-space: nowrap; }
+  tr.clickable:hover { background: #eff6ff; cursor: pointer; }
+  .bar-bg { width: 52px; height: 6px; background: #e2e8f0; border-radius: 99px; overflow: hidden; display: inline-block; vertical-align: middle; margin-left: 6px; }
+  .bar-fill { height: 100%; background: var(--blue); border-radius: 99px; }
+
+  .banner {
+    background: #fff; border: 1px solid var(--border); border-radius: 10px;
+    padding: 8px 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .privacy-box {
+    font-size: 11px; color: #0f766e; background: #f0fdfa; border: 1px solid #ccfbf1;
+    border-radius: 8px; padding: 8px 10px; line-height: 1.45;
+  }
+  .drop-overlay {
+    position: fixed; inset: 0; z-index: 100; background: rgba(15, 23, 42, 0.55);
+    display: flex; align-items: center; justify-content: center; backdrop-filter: blur(2px);
+  }
+  .drop-box {
+    background: #fff; border: 2px dashed var(--blue); border-radius: 16px;
+    padding: 36px 48px; text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+  }
+  .hidden { display: none !important; }
+  .toast {
+    position: fixed; bottom: 16px; right: 16px; z-index: 60; background: #0f172a; color: #fff;
+    padding: 9px 14px; border-radius: 8px; font-size: 12px; font-weight: 500; box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+  }
+  .toast.err { background: #be123c; }
+  pre.acq {
+    margin: 0; padding: 12px; background: #f8fafc; font-size: 11px; overflow: auto; max-height: 340px;
+    border-top: 1px solid var(--border); color: #334155;
+  }
+</style>
+</head>
+<body>
+
+<div id="dropOverlay" class="drop-overlay hidden">
+  <div class="drop-box">
+    <div style="font-size:18px;font-weight:700;color:#1e293b;" data-i18n="dropTitle"></div>
+    <div style="font-size:13px;color:#64748b;margin-top:6px;" data-i18n="dropSub"></div>
+  </div>
+</div>
+
+<header>
+  <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+    <div class="brand">
+      <div class="brand-icon">LC</div>
+      <div>
+        <div class="brand-title">
+          LCMS Studio
+          <span class="badge">Agilent .D</span>
+        </div>
+        <div class="brand-sub" data-i18n="brandSub"></div>
+      </div>
+    </div>
+    <nav class="tabs" id="navTabs">
+      <button class="tab-btn active" data-tab="analyze" data-i18n="tabAnalyze"></button>
+      <button class="tab-btn" data-tab="compound" data-i18n="tabCompound"></button>
+      <button class="tab-btn" data-tab="compare" data-i18n="tabCompare"></button>
+      <button class="tab-btn" data-tab="method" data-i18n="tabMethod"></button>
+    </nav>
+  </div>
+  <div class="actions">
+    <div class="lang-switch" role="group" aria-label="Language switch">
+      <button class="lang-btn active" id="btnLangKo" data-lang="ko">KR</button>
+      <button class="lang-btn" id="btnLangEn" data-lang="en">EN</button>
+    </div>
+    <input type="file" id="zipInput" accept=".zip" multiple class="hidden" />
+    <input type="file" id="folderInput" webkitdirectory multiple class="hidden" />
+    <button class="btn btn-primary" id="btnUploadZip" data-i18n="btnUploadZip"></button>
+    <button class="btn" id="btnUploadFolder" data-i18n="btnUploadFolder"></button>
+    <button class="btn" id="btnExportCsv">CSV</button>
+    <button class="btn" id="btnExportHtml" data-i18n="btnReport"></button>
+  </div>
+</header>
+
+<div class="layout">
+  <aside>
+    <div>
+      <div class="sec-title">
+        <span><span data-i18n="secSequence"></span> (<span id="runCount">0</span>)</span>
+      </div>
+      <div class="sample-list" id="sampleList"></div>
+    </div>
+
+    <div style="border-top:1px solid var(--border);padding-top:12px;">
+      <div class="sec-title" data-i18n="secProcessing"></div>
+      <div class="chk-grid">
+        <label class="chk-box"><input type="checkbox" id="chkUV" checked /><span style="color:var(--blue);font-weight:600;">UV</span></label>
+        <label class="chk-box"><input type="checkbox" id="chkTIC" checked /><span style="color:var(--teal);font-weight:600;">MS TIC</span></label>
+        <label class="chk-box"><input type="checkbox" id="chkBPC" /><span style="color:var(--violet);font-weight:600;">MS BPC</span></label>
+        <label class="chk-box"><input type="checkbox" id="chkBL" /><span data-i18n="lblBaselineLine"></span></label>
+      </div>
+      <div class="ctrl-row">
+        <label for="chkBaselineCorrect" style="cursor:pointer;" data-i18n="lblBaselineCorrect"></label>
+        <input type="checkbox" id="chkBaselineCorrect" checked />
+      </div>
+      <div style="margin-top:10px;">
+        <div class="ctrl-row" style="margin-top:0;">
+          <span data-i18n="lblDelay"></span>
+          <span class="mono" style="color:var(--teal);font-weight:700;" id="lblDelay">+0.05 min</span>
+        </div>
+        <input type="range" id="rngDelay" min="-0.30" max="0.30" step="0.01" value="0.05" />
+      </div>
+      <div style="margin-top:8px;">
+        <div class="ctrl-row" style="margin-top:0;">
+          <span data-i18n="lblSmooth"></span>
+          <span class="mono" style="font-weight:700;" id="lblSmooth">Off</span>
+        </div>
+        <input type="range" id="rngSmooth" min="0" max="15" step="3" value="0" />
+      </div>
+    </div>
+
+    <div style="border-top:1px solid var(--border);padding-top:12px;">
+      <div class="sec-title" data-i18n="secEic"></div>
+      <div style="display:flex;gap:4px;">
+        <input type="text" id="inEicMz" style="flex:1;min-width:0;" class="mono" />
+        <input type="number" id="inEicTol" value="0.5" step="0.1" min="0.1" max="3" style="width:52px;" class="mono" />
+        <button class="btn btn-rose btn-sm" id="btnAddEic">+</button>
+      </div>
+      <div class="chips" id="eicChips"></div>
+      <div id="eicEmptyHint" style="font-size:11px;color:#94a3b8;margin-top:6px;" data-i18n="eicEmptyHint"></div>
+    </div>
+
+    <div class="privacy-box" data-i18n="privacyNote"></div>
+  </aside>
+
+  <main>
+    <div class="banner" id="runBanner">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <strong id="bannerName" style="font-size:14px;">-</strong>
+        <span style="color:#cbd5e1;">|</span>
+        <span id="bannerMethod" style="font-size:12px;color:#475569;"></span>
+        <span id="bannerSolvent" class="badge" style="background:#f1f5f9;color:#475569;border-color:#e2e8f0;"></span>
+      </div>
+      <div id="bannerMeta" class="num" style="font-size:11px;color:var(--muted);"></div>
+    </div>
+
+    <!-- TAB 1: ANALYZE -->
+    <section id="tab-analyze" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="card">
+        <div class="card-head">
+          <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+            <span style="font-size:12px;font-weight:700;color:#334155;margin-right:4px;" data-i18n="lblDragTool"></span>
+            <button class="btn btn-sm btn-dark drag-btn" data-tool="zoom" data-i18n="toolZoom"></button>
+            <button class="btn btn-sm drag-btn" data-tool="spectrum" data-i18n="toolSpectrum"></button>
+            <button class="btn btn-sm drag-btn" data-tool="background" data-i18n="toolBackground"></button>
+            <button class="btn btn-sm drag-btn" data-tool="manual_peak" data-i18n="toolManualPeak"></button>
+            <button class="btn btn-sm" id="btnResetZoom" data-i18n="btnResetZoom"></button>
+            <button class="btn btn-sm" id="btnSaveChromPng">PNG</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted);">
+            <span data-i18n="chromHint"></span>
+            <button class="btn btn-sm hidden" id="btnClearBg" style="background:#fef3c7;color:#92400e;border-color:#fcd34d;"></button>
+          </div>
+        </div>
+        <div class="canvas-wrap" id="chromWrap" style="height:370px;">
+          <canvas id="chromCanvas"></canvas>
+          <div class="tooltip" id="chromTip"></div>
+        </div>
+      </div>
+
+      <div class="split-2">
+        <!-- Mass Spectrum -->
+        <div class="card" style="display:flex;flex-direction:column;">
+          <div class="card-head">
+            <div class="card-title">
+              <span data-i18n="titleSpectrum"></span>
+              <span class="badge badge-teal mono" id="specRangeBadge">-</span>
+              <span class="badge badge-amber hidden" id="specBgBadge"></span>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <button class="btn btn-sm btn-rose hidden mono" id="btnClickedMzEic"></button>
+              <button class="btn btn-sm btn-dark" id="btnSpecRel">%</button>
+              <button class="btn btn-sm" id="btnSpecAbs">Counts</button>
+              <button class="btn btn-sm" id="btnResetSpecZoom" data-i18n="btnFullMz"></button>
+            </div>
+          </div>
+          <div class="canvas-wrap" style="height:260px;">
+            <canvas id="specCanvas"></canvas>
+            <div class="tooltip" id="specTip"></div>
+          </div>
+          <div style="padding:7px 12px;border-top:1px solid #f1f5f9;background:#f8fafc;display:flex;align-items:center;gap:5px;flex-wrap:wrap;" id="topIonsBar"></div>
+        </div>
+
+        <!-- Peak Integration Table -->
+        <div class="card" style="display:flex;flex-direction:column;">
+          <div class="card-head">
+            <div class="card-title" data-i18n="titlePeaks"></div>
+            <div style="display:flex;gap:4px;">
+              <button class="btn btn-sm btn-primary" id="btnPeakAuto" data-i18n="btnAutoPeak"></button>
+              <button class="btn btn-sm" id="btnPeakManual"><span data-i18n="btnManualPeak"></span> (<span id="manualCount">0</span>)</button>
+            </div>
+          </div>
+          <div id="autoPeakBar" style="padding:7px 12px;border-bottom:1px solid #f1f5f9;background:#f8fafc;display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:11px;">
+            <label style="display:flex;align-items:center;gap:6px;">
+              <span data-i18n="lblProminence"></span>
+              <input type="range" id="rngProm" min="0.5" max="15" step="0.5" value="2.0" style="width:80px;margin:0;" />
+              <strong class="mono" id="lblProm">2.0%</strong>
+            </label>
+            <label style="display:flex;align-items:center;gap:4px;">
+              <span data-i18n="lblStartRt"></span>
+              <input type="number" id="inRtMin" value="0.5" step="0.5" min="0" max="20" style="width:52px;padding:2px 5px;" class="mono" />
+              <span>min</span>
+            </label>
+          </div>
+          <div id="manualPeakBar" class="hidden" style="padding:7px 12px;border-bottom:1px solid #f1f5f9;background:#eff6ff;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#1e40af;">
+            <span data-i18n="manualHint"></span>
+            <div style="display:flex;gap:4px;">
+              <button class="btn btn-sm btn-primary" id="btnEnableManualDrag" data-i18n="btnEnableDrag"></button>
+              <button class="btn btn-sm" id="btnClearManual" data-i18n="btnClear"></button>
+            </div>
+          </div>
+          <div class="tbl-wrap" style="flex:1;">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th data-i18n="colPeak"></th>
+                  <th>RT (min)</th>
+                  <th>Area %</th>
+                  <th>Base m/z</th>
+                  <th id="thManualDel" class="hidden"></th>
+                </tr>
+              </thead>
+              <tbody id="peakTableBody" class="num"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: COMPOUND & ISOTOPE -->
+    <section id="tab-compound" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title" data-i18n="titleCompCard"></div>
+          <div style="display:flex;gap:5px;align-items:center;font-size:11px;flex-wrap:wrap;" id="compPresetsBar"></div>
+        </div>
+        <div class="card-body" style="display:grid;grid-template-columns:2fr 4fr 1.6fr 1fr 1.4fr;gap:8px;align-items:end;">
+          <div>
+            <div style="font-size:11px;color:var(--muted);margin-bottom:3px;" data-i18n="lblCompName"></div>
+            <input type="text" id="inCompName" value="Target Compound" style="width:100%;" />
+          </div>
+          <div>
+            <div style="font-size:11px;color:var(--muted);margin-bottom:3px;" data-i18n="lblCompQuery"></div>
+            <input type="text" id="inCompQuery" class="mono" style="width:100%;" />
+          </div>
+          <div>
+            <div style="font-size:11px;color:var(--muted);margin-bottom:3px;" data-i18n="lblPolarity"></div>
+            <select id="selCompPol" style="width:100%;">
+              <option value="Positive">ESI+ Positive</option>
+              <option value="Negative">ESI- Negative</option>
+              <option value="Both">Both (+/-)</option>
+            </select>
+          </div>
+          <div>
+            <div style="font-size:11px;color:var(--muted);margin-bottom:3px;">±m/z</div>
+            <input type="number" id="inCompTol" value="0.5" step="0.1" min="0.1" max="3" class="mono" style="width:100%;" />
+          </div>
+          <button class="btn btn-primary" id="btnCompAnalyze" style="justify-content:center;" data-i18n="btnCompAnalyze"></button>
+        </div>
+        <div id="compErr" class="hidden" style="margin:0 12px 12px;padding:8px 10px;border-radius:6px;background:#fff1f2;border:1px solid #fecdd3;color:#be123c;font-size:12px;"></div>
+      </div>
+
+      <div class="split-2 hidden" id="compResults">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <strong id="compResTitle" style="font-size:13px;"></strong>
+              <div id="compResProps" class="mono" style="font-size:11px;color:#475569;margin-top:2px;"></div>
+            </div>
+            <span id="compHalogenBadge" class="badge badge-amber hidden" data-i18n="badgeHalogen"></span>
+          </div>
+          <div class="tbl-wrap" style="max-height:360px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Adduct</th>
+                  <th>Exact m/z</th>
+                  <th>Avg m/z</th>
+                  <th data-i18n="colDetected"></th>
+                  <th data-i18n="colBestRt"></th>
+                  <th data-i18n="colEicInt"></th>
+                  <th style="text-align:right;" data-i18n="colAction"></th>
+                </tr>
+              </thead>
+              <tbody id="adductTableBody" class="num"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card" style="display:flex;flex-direction:column;">
+          <div class="card-head">
+            <div class="card-title" data-i18n="titleIsoCard"></div>
+            <span class="badge badge-teal hidden mono" id="isoSimBadge"></span>
+          </div>
+          <div id="isoControls" style="padding:8px 12px;border-bottom:1px solid #f1f5f9;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;">
+            <select id="selIsoAdduct"></select>
+            <span data-i18n="lblCompareRt"></span>
+            <input type="text" id="inIsoRt" style="width:74px;" class="mono" />
+            <button class="btn btn-sm btn-dark" id="btnRunIso" data-i18n="btnRunIso"></button>
+          </div>
+          <div class="canvas-wrap" style="height:260px;">
+            <canvas id="isoCanvas"></canvas>
+            <div class="tooltip" id="isoTip"></div>
+          </div>
+          <div id="isoChips" style="padding:8px 12px;border-top:1px solid #f1f5f9;background:#f8fafc;display:flex;flex-wrap:wrap;gap:6px;font-size:11px;" class="mono"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: COMPARE & REACTION -->
+    <section id="tab-compare" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="card">
+        <div class="card-body" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <strong style="font-size:12px;" data-i18n="lblCmpSignal"></strong>
+            <button class="btn btn-sm btn-primary cmp-sig-btn" data-sig="UV">UV</button>
+            <button class="btn btn-sm cmp-sig-btn" data-sig="TIC">TIC</button>
+            <button class="btn btn-sm cmp-sig-btn" data-sig="BPC">BPC</button>
+            <button class="btn btn-sm cmp-sig-btn" data-sig="EIC">EIC</button>
+            <span id="cmpEicInputs" class="hidden" style="display:inline-flex;align-items:center;gap:4px;margin-left:4px;">
+              m/z <input type="text" id="inCmpMz" value="198.98" style="width:72px;" class="mono" />
+              ± <input type="number" id="inCmpTol" value="0.5" step="0.1" style="width:50px;" class="mono" />
+            </span>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px;">
+            <div style="display:flex;gap:4px;">
+              <button class="btn btn-sm btn-dark" id="btnCmpOverlay" data-i18n="btnOverlay"></button>
+              <button class="btn btn-sm" id="btnCmpStacked" data-i18n="btnStacked"></button>
+            </div>
+            <label style="cursor:pointer;"><input type="checkbox" id="chkCmpNorm" checked /> <span data-i18n="lblNormalize"></span></label>
+            <label style="cursor:pointer;"><input type="checkbox" id="chkCmpBL" checked /> <span data-i18n="lblBaselineCorrect"></span></label>
+          </div>
+        </div>
+      </div>
+
+      <div id="cmpSamplePills" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"></div>
+
+      <div class="card">
+        <div class="canvas-wrap" style="height:340px;">
+          <canvas id="cmpCanvas"></canvas>
+          <div class="tooltip" id="cmpTip"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title" data-i18n="titleReaction"></div>
+            <div style="font-size:11px;color:var(--muted);" data-i18n="subReaction"></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+            <input type="text" id="inRpLabel" style="width:144px;" />
+            <input type="number" id="inRpStart" step="0.05" style="width:88px;" class="mono" />
+            <span>–</span>
+            <input type="number" id="inRpEnd" step="0.05" style="width:88px;" class="mono" />
+            <button class="btn btn-sm btn-teal" id="btnAddRp" data-i18n="btnAddRange"></button>
+          </div>
+        </div>
+        <div id="rpChips" style="padding:8px 12px;border-bottom:1px solid #f1f5f9;display:flex;flex-wrap:wrap;gap:6px;"></div>
+        <div class="tbl-wrap">
+          <table id="reactionTable"></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: METHOD -->
+    <section id="tab-method" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="split-3" id="methodCards"></div>
+      <div class="split-2">
+        <div class="card">
+          <div class="card-head"><div class="card-title" data-i18n="titleGradChart"></div></div>
+          <div class="canvas-wrap" style="height:220px;"><canvas id="gradCanvas"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title" data-i18n="titleGradTable"></div></div>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>Time (min)</th><th>A (%)</th><th>B (%)</th><th>Flow (mL/min)</th></tr></thead>
+              <tbody id="gradTableBody" class="num"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title" data-i18n="titleRawAcq"></div>
+          <button class="btn btn-sm" id="btnToggleAcq" data-i18n="btnToggleAcq"></button>
+        </div>
+        <pre id="rawAcqPre" class="acq hidden"></pre>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+// === BUILD-INJECTED DATA & PRESETS ===
+const PRELOADED_DATA_B64 = "__PRELOADED_DATA_B64__";
+const BUILD_PRESETS = __BUILD_PRESETS__;
+const DEFAULT_REACTION_PEAKS = __DEFAULT_REACTION_PEAKS__;
+
+// === FULL KR / EN DICTIONARY ===
+const I18N = {
+  ko: {
+    brandSub: "UV · TIC · BPC · EIC · Adduct · 동위원소 · 반응 모니터링",
+    tabAnalyze: "단일 분석 (UV·MS)",
+    tabCompound: "타겟 · Adduct · 동위원소",
+    tabCompare: "반응 모니터링 · 비교",
+    tabMethod: "메서드 · 조건",
+    btnUploadZip: "ZIP 업로드",
+    btnUploadFolder: ".D 폴더",
+    btnReport: "리포트",
+    dropTitle: "Agilent .zip 또는 .D 파일을 여기에 놓으세요",
+    dropSub: "모든 데이터는 외부 전송 없이 브라우저 안에서 직접 파싱됩니다.",
+    secSequence: "샘플 시퀀스",
+    secProcessing: "신호 · 전처리 설정",
+    lblBaselineLine: "Baseline선",
+    lblBaselineCorrect: "Baseline 보정",
+    lblDelay: "UV ↔ MS 지연 보정",
+    lblSmooth: "Smoothing",
+    secEic: "EIC 추출 (m/z ± Da)",
+    phEicMz: "m/z (예: 198.98)",
+    eicEmptyHint: "스펙트럼 이온이나 Adduct를 클릭하면 EIC가 추가됩니다.",
+    privacyNote: "🔒 100% 브라우저 로컬 처리 — 업로드한 LC-MS 데이터는 어떤 서버로도 전송되지 않습니다.",
+    lblDragTool: "드래그 동작:",
+    toolZoom: "줌 (Zoom)",
+    toolSpectrum: "MS 구간 평균",
+    toolBackground: "배경 차감 (BG)",
+    toolManualPeak: "수동 적분 추가",
+    btnResetZoom: "전체 보기",
+    chromHint: "클릭: 단일 RT 스펙트럼 · 더블클릭: 줌 초기화",
+    titleSpectrum: "Mass Spectrum",
+    btnFullMz: "전체 m/z",
+    topIonsPrefix: "주요 이온 (클릭→EIC):",
+    specEmpty: "상단 크로마토그램에서 원하는 RT를 클릭하거나 구간을 드래그하세요.",
+    specNoData: "해당 구간에 MS 신호가 없습니다.",
+    titlePeaks: "피크 적분 · UV 순도 (Area %)",
+    btnAutoPeak: "자동 검출",
+    btnManualPeak: "수동 구간",
+    lblProminence: "민감도:",
+    lblStartRt: "시작 RT:",
+    manualHint: "차트에서 '수동 적분 추가' 모드로 피크 구간을 드래그하세요.",
+    btnEnableDrag: "드래그 켜기",
+    btnClear: "초기화",
+    colPeak: "피크",
+    noAutoPeaks: "검출된 피크가 없습니다. 민감도를 낮춰 보세요.",
+    noManualPeaks: "수동 적분 구간이 없습니다. 차트에서 드래그해 추가하세요.",
+    titleCompCard: "타겟 화합물 · Adduct 자동 매칭 · 동위원소 패턴 검증",
+    quickExamples: "빠른 예시:",
+    lblCompName: "화합물명",
+    lblCompQuery: "분자식(Formula), SMILES, 또는 분자량(MW)",
+    phCompQuery: "예: C8H7BrO, Brc1ccc(C(C)=O)cc1, 199.04",
+    lblPolarity: "이온화 극성",
+    btnCompAnalyze: "Adduct 탐색",
+    badgeHalogen: "Br/Cl 동위원소 특징",
+    colDetected: "검출",
+    colBestRt: "최대 RT",
+    colEicInt: "EIC 강도",
+    colAction: "동작",
+    detectedTxt: "검출",
+    notDetectedTxt: "미검출",
+    btnIso: "동위원소",
+    titleIsoCard: "동위원소 패턴 시뮬레이션 vs 실측 비교",
+    lblCompareRt: "비교 RT:",
+    phIsoRt: "예: 5.42",
+    btnRunIso: "비교 실행",
+    isoEmpty: "분자식 또는 SMILES를 입력하면 동위원소 패턴이 표시됩니다.",
+    isoSimilarity: "유사도",
+    isoTheory: "이론",
+    isoObserved: "실측 (Observed)",
+    lblCmpSignal: "비교 신호:",
+    btnOverlay: "겹쳐보기 (Overlay)",
+    btnStacked: "스택 (Stacked)",
+    lblNormalize: "정규화 (0–100%)",
+    lblCompareSamples: "비교 대상:",
+    titleReaction: "합성 반응 모니터링 · 전환율 (Area % 비교)",
+    subReaction: "SM(반응물), Product(생성물) 등의 RT 구간을 지정하면 샘플별 면적 비율을 자동 비교합니다.",
+    phRpLabel: "피크명 (예: Product)",
+    phRpStart: "시작 RT",
+    phRpEnd: "종료 RT",
+    btnAddRange: "+ 구간 추가",
+    colSample: "샘플명",
+    colAcquired: "측정 시각",
+    colTotalArea: "총 면적",
+    titleGradChart: "LC 용매 그래디언트 프로파일 (%B vs Time)",
+    titleGradTable: "Gradient Timetable",
+    titleRawAcq: "원본 acq.txt",
+    btnToggleAcq: "펼치기 / 접기",
+    mCard1: "샘플 · 장비 정보",
+    mCard2: "LC 펌프 · 컬럼 · VWD",
+    mCard3: "MSD (질량분석기)",
+    mSample: "샘플명", mInstr: "장비", mMethod: "메서드", mAcq: "측정 시각", mVial: "바이알",
+    mFlowTime: "유속 / 시간", mInjTemp: "주입 / 온도", mSolvA: "Solvent A", mSolvB: "Solvent B",
+    mIon: "이온화", mScan: "스캔 범위",
+    noGrad: "그래디언트 정보 없음",
+    noAcq: "(acq.txt 없음)",
+    toastEicAdded: (mz) => `EIC 추가됨: m/z ${mz}`,
+    toastBgSet: (a, b) => `배경 차감 구간 설정 (${a}–${b} min)`,
+    toastManualAdd: (a, b) => `수동 적분 추가 (${a}–${b} min)`,
+    toastCsv: "CSV 파일을 저장했습니다.",
+    toastHtml: "HTML 리포트를 저장했습니다.",
+    toastUploaded: (n) => `${n}개의 Agilent .D 샘플을 브라우저에서 직접 파싱했습니다!`,
+    errNoValidD: "업로드된 파일에서 유효한 Agilent .D 폴더(.ch / .MS)를 찾지 못했습니다.",
+    errInvalidZip: "유효한 ZIP 아카이브가 아닙니다.",
+    errEmptyQuery: "화합물 값을 입력하세요.",
+    errFormula: (f) => `올바른 분자식이 아닙니다: ${f}`,
+    errElem: (e) => `지원되지 않는 원소: ${e}`,
+    errIsoNeedFormula: "동위원소 패턴은 분자식 또는 SMILES가 필요합니다.",
+    formulaPrefix: "분자식",
+    bgSubtracted: "BG 차감",
+  },
+  en: {
+    brandSub: "UV · TIC · BPC · EIC · Adducts · Isotopes · Reaction Monitoring",
+    tabAnalyze: "Single Run (UV·MS)",
+    tabCompound: "Target · Adduct · Isotope",
+    tabCompare: "Reaction & Compare",
+    tabMethod: "Method & Info",
+    btnUploadZip: "Upload ZIP",
+    btnUploadFolder: ".D Folder",
+    btnReport: "Report",
+    dropTitle: "Drop Agilent .zip or .D files here",
+    dropSub: "All parsing and analysis runs 100% locally in your browser — zero server uploads.",
+    secSequence: "Sample Sequence",
+    secProcessing: "Signal & Processing",
+    lblBaselineLine: "Baseline",
+    lblBaselineCorrect: "Baseline Correction",
+    lblDelay: "UV ↔ MS Delay Align",
+    lblSmooth: "Smoothing",
+    secEic: "Extract EIC (m/z ± Da)",
+    phEicMz: "m/z (e.g. 198.98)",
+    eicEmptyHint: "Click any spectrum ion or target adduct to add an EIC trace.",
+    privacyNote: "🔒 100% Local in Browser — Your LC-MS data never leaves your computer.",
+    lblDragTool: "Drag Tool:",
+    toolZoom: "Zoom",
+    toolSpectrum: "Average MS",
+    toolBackground: "Subtract BG",
+    toolManualPeak: "Add Manual Peak",
+    btnResetZoom: "Reset Zoom",
+    chromHint: "Click: single RT spectrum · Double-click: reset zoom",
+    titleSpectrum: "Mass Spectrum",
+    btnFullMz: "Full m/z",
+    topIonsPrefix: "Top Ions (click → EIC):",
+    specEmpty: "Click any retention time or drag across a peak above to view MS spectrum.",
+    specNoData: "No MS signal in the selected region.",
+    titlePeaks: "Peak Integration · UV Purity (Area %)",
+    btnAutoPeak: "Auto Detect",
+    btnManualPeak: "Manual",
+    lblProminence: "Prominence:",
+    lblStartRt: "Start RT:",
+    manualHint: "Switch to 'Add Manual Peak' drag mode and drag across peaks above.",
+    btnEnableDrag: "Enable Drag",
+    btnClear: "Clear",
+    colPeak: "Peak",
+    noAutoPeaks: "No peaks detected. Try lowering Prominence.",
+    noManualPeaks: "No manual ranges yet. Drag on the chromatogram to add peaks.",
+    titleCompCard: "Target Compound · Adduct Matcher · Isotope Pattern Simulator",
+    quickExamples: "Quick Examples:",
+    lblCompName: "Compound Name",
+    lblCompQuery: "Formula, SMILES, or Molecular Weight (MW)",
+    phCompQuery: "e.g. C8H7BrO, Brc1ccc(C(C)=O)cc1, 199.04",
+    lblPolarity: "Polarity",
+    btnCompAnalyze: "Find Adducts",
+    badgeHalogen: "Br/Cl Isotope Signature",
+    colDetected: "Status",
+    colBestRt: "Best RT",
+    colEicInt: "EIC Max",
+    colAction: "Actions",
+    detectedTxt: "Found",
+    notDetectedTxt: "None",
+    btnIso: "Isotope",
+    titleIsoCard: "Theoretical vs Observed Isotope Pattern",
+    lblCompareRt: "Compare RT:",
+    phIsoRt: "e.g. 5.42",
+    btnRunIso: "Compare",
+    isoEmpty: "Enter a molecular formula or SMILES to simulate isotope patterns.",
+    isoSimilarity: "Cosine",
+    isoTheory: "Theoretical",
+    isoObserved: "Observed",
+    lblCmpSignal: "Signal:",
+    btnOverlay: "Overlay",
+    btnStacked: "Stacked",
+    lblNormalize: "Normalize (0–100%)",
+    lblCompareSamples: "Samples:",
+    titleReaction: "Reaction Monitoring · Conversion (Area % Comparison)",
+    subReaction: "Define RT windows for SM, Product, or Byproducts to compare Area % across injections.",
+    phRpLabel: "Label (e.g. Product)",
+    phRpStart: "Start RT",
+    phRpEnd: "End RT",
+    btnAddRange: "+ Add Window",
+    colSample: "Sample Name",
+    colAcquired: "Acquired At",
+    colTotalArea: "Total Area",
+    titleGradChart: "LC Solvent Gradient Profile (%B vs Time)",
+    titleGradTable: "Gradient Timetable",
+    titleRawAcq: "Raw acq.txt",
+    btnToggleAcq: "Expand / Collapse",
+    mCard1: "Sample & Instrument",
+    mCard2: "LC Pump · Column · VWD",
+    mCard3: "MSD (Mass Spectrometer)",
+    mSample: "Sample", mInstr: "Instrument", mMethod: "Method", mAcq: "Acquired", mVial: "Vial",
+    mFlowTime: "Flow / Run", mInjTemp: "Inj / Temp", mSolvA: "Solvent A", mSolvB: "Solvent B",
+    mIon: "Ionization", mScan: "Scan Range",
+    noGrad: "No gradient timetable recorded",
+    noAcq: "(No acq.txt)",
+    toastEicAdded: (mz) => `Added EIC: m/z ${mz}`,
+    toastBgSet: (a, b) => `Background window set (${a}–${b} min)`,
+    toastManualAdd: (a, b) => `Manual peak added (${a}–${b} min)`,
+    toastCsv: "Exported peak table CSV.",
+    toastHtml: "Exported HTML analytical report.",
+    toastUploaded: (n) => `Parsed ${n} Agilent .D sample(s) locally in browser!`,
+    errNoValidD: "No valid Agilent .D folders (.ch / .MS) found in uploaded files.",
+    errInvalidZip: "Invalid ZIP archive.",
+    errEmptyQuery: "Please enter a formula, SMILES, or MW.",
+    errFormula: (f) => `Invalid molecular formula: ${f}`,
+    errElem: (e) => `Unsupported element: ${e}`,
+    errIsoNeedFormula: "Isotope simulation requires a formula or SMILES.",
+    formulaPrefix: "Formula",
+    bgSubtracted: "BG Sub",
+  },
+};
+
+function t(key) {
+  return (I18N[state.lang] || I18N.ko)[key];
+}
+
+// === CHEMISTRY CONSTANTS ===
+const ELEMENT_ISOTOPES = {
+  H:  [1.007825032, [[0, 0.999885], [1, 0.000115]]],
+  C:  [12.0000000,  [[0, 0.9893], [1, 0.0107]]],
+  N:  [14.0030740,  [[0, 0.99632], [1, 0.00368]]],
+  O:  [15.9949146,  [[0, 0.99757], [1, 0.00038], [2, 0.00205]]],
+  F:  [18.9984032,  [[0, 1.0]]],
+  Na: [22.9897693,  [[0, 1.0]]],
+  P:  [30.9737620,  [[0, 1.0]]],
+  S:  [31.9720712,  [[0, 0.9493], [1, 0.0076], [2, 0.0429], [4, 0.0002]]],
+  Cl: [34.9688527,  [[0, 0.7578], [2, 0.2422]]],
+  K:  [38.9637065,  [[0, 0.932581], [1, 0.000117], [2, 0.067302]]],
+  Br: [78.9183376,  [[0, 0.5069], [2, 0.4931]]],
+  I:  [126.9044719, [[0, 1.0]]],
+  B:  [11.0093054,  [[-1, 0.199], [0, 0.801]]],
+  Si: [27.9769265,  [[0, 0.922297], [1, 0.046832], [2, 0.030872]]],
+};
+const ELEMENT_AVG = {
+  H:1.00794, C:12.0107, N:14.0067, O:15.9994, F:18.9984, Na:22.9898, P:30.9738,
+  S:32.065, Cl:35.453, K:39.0983, Br:79.904, I:126.9045, B:10.811, Si:28.0855
+};
+const ADDUCTS = [
+  ["[M+H]+",      "Positive", 1, 1,  1.007276,  {H: 1}],
+  ["[M+Na]+",     "Positive", 1, 1,  22.989221, {Na: 1}],
+  ["[M+K]+",      "Positive", 1, 1,  38.963158, {K: 1}],
+  ["[M+NH4]+",    "Positive", 1, 1,  18.033823, {N: 1, H: 4}],
+  ["[M+ACN+H]+",  "Positive", 1, 1,  42.033823, {C: 2, H: 4, N: 1}],
+  ["[M+2H]2+",    "Positive", 1, 2,  2.014553,  {H: 2}],
+  ["[2M+H]+",     "Positive", 2, 1,  1.007276,  {H: 1}],
+  ["[2M+Na]+",    "Positive", 2, 1,  22.989221, {Na: 1}],
+  ["[M-H2O+H]+",  "Positive", 1, 1, -17.003288, {H: -1, O: -1}],
+  ["[M-H]-",      "Negative", 1, 1, -1.007276,  {H: -1}],
+  ["[M+FA-H]-",   "Negative", 1, 1,  44.998201, {C: 1, H: 1, O: 2}],
+  ["[M+Cl]-",     "Negative", 1, 1,  34.969402, {Cl: 1}],
+  ["[2M-H]-",     "Negative", 2, 1, -1.007276,  {H: -1}],
+];
+const PALETTE = ["#2563eb", "#e11d48", "#0d9488", "#d97706", "#7c3aed", "#059669"];
+const EIC_COLORS = ["#e11d48", "#d97706", "#059669", "#9333ea", "#0284c7", "#ea580c"];
+
+// === GLOBAL APP STATE ===
+const savedLang = (() => { try { return localStorage.getItem("lcms_lang"); } catch { return null; } })();
+const state = {
+  lang: savedLang === "en" ? "en" : "ko",
+  runs: [],
+  activeRunId: null,
+  compareIds: [],
+  activeTab: "analyze",
+  showUV: true, showTIC: true, showBPC: false, showBL: false,
+  baselineCorrect: true,
+  msDelayMin: 0.05,
+  smoothWindow: 0,
+  dragTool: "zoom",
+  zoomX: null,
+  specZoomX: null,
+  selectedRT: null,
+  bgRange: null,
+  specRel: true,
+  clickedMz: null,
+  peakMode: "auto",
+  prominencePct: 2.0,
+  rtMin: 0.5,
+  manualRanges: [],
+  eicTargets: [],
+  cmpSig: "UV",
+  cmpMode: "overlay",
+  cmpNorm: true,
+  cmpBL: true,
+  cmpMz: BUILD_PRESETS[0]?.mz || 198.98,
+  cmpTol: 0.5,
+  reactionPeaks: DEFAULT_REACTION_PEAKS.map((x) => ({ ...x })),
+  compResult: null,
+  isoResult: null,
+};
+
+let lastChromGeom = null;
+let lastSpecData = null;
+let lastSpecGeom = null;
+let lastPeaks = [];
+
+// === APPLY LANGUAGE ===
+function applyLanguage(lang) {
+  state.lang = lang;
+  try { localStorage.setItem("lcms_lang", lang); } catch {}
+  document.documentElement.lang = lang;
+  document.getElementById("btnLangKo").classList.toggle("active", lang === "ko");
+  document.getElementById("btnLangEn").classList.toggle("active", lang === "en");
+
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    const k = el.dataset.i18n;
+    const val = t(k);
+    if (typeof val === "string") el.textContent = val;
+  });
+
+  // Placeholders
+  document.getElementById("inEicMz").placeholder = t("phEicMz");
+  document.getElementById("inCompQuery").placeholder = t("phCompQuery");
+  document.getElementById("inIsoRt").placeholder = t("phIsoRt");
+  document.getElementById("inRpLabel").placeholder = t("phRpLabel");
+  document.getElementById("inRpStart").placeholder = t("phRpStart");
+  document.getElementById("inRpEnd").placeholder = t("phRpEnd");
+
+  // Presets bar
+  const pBar = document.getElementById("compPresetsBar");
+  pBar.innerHTML = `<span style="color:var(--muted);">${t("quickExamples")}</span>` +
+    BUILD_PRESETS.map((p, idx) =>
+      `<button class="btn btn-sm" onclick="applyPreset(${idx})">${lang === "en" ? p.btnEn : p.btnKo}</button>`
+    ).join("");
+
+  // Re-render compound table labels if open
+  if (state.compResult) {
+    renderCompoundResults();
+    if (state.isoResult) renderIsotopeUI();
+  }
+  refreshAll();
+}
+
+window.applyPreset = (idx) => {
+  const p = BUILD_PRESETS[idx];
+  if (!p) return;
+  document.getElementById("inCompName").value = p.name;
+  document.getElementById("inCompQuery").value = p.query;
+  runCompoundAnalysis(p.query, p.name);
+};
+
+// === UTILS ===
+function toast(msg, isErr = false) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.className = "toast" + (isErr ? " err" : "");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.add("hidden"), 3500);
+}
+
+async function gunzipBase64(b64) {
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  const ds = new DecompressionStream("gzip");
+  const stream = new Blob([bytes]).stream().pipeThrough(ds);
+  const text = await new Response(stream).text();
+  return JSON.parse(text);
+}
+
+// === NATIVE ZERO-DEPENDENCY ZIP READER ===
+async function readZipEntries(arrayBuffer) {
+  const dv = new DataView(arrayBuffer);
+  const u8 = new Uint8Array(arrayBuffer);
+  let eocd = -1;
+  for (let i = u8.length - 22; i >= Math.max(0, u8.length - 65557); i--) {
+    if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  }
+  if (eocd < 0) throw new Error(t("errInvalidZip"));
+  const cdCount = dv.getUint16(eocd + 10, true);
+  let offset = dv.getUint32(eocd + 16, true);
+  const dec = new TextDecoder("utf-8");
+  const files = {};
+
+  for (let i = 0; i < cdCount; i++) {
+    if (dv.getUint32(offset, true) !== 0x02014b50) break;
+    const method = dv.getUint16(offset + 10, true);
+    const compSize = dv.getUint32(offset + 20, true);
+    const nameLen = dv.getUint16(offset + 28, true);
+    const extraLen = dv.getUint16(offset + 30, true);
+    const commentLen = dv.getUint16(offset + 32, true);
+    const localOff = dv.getUint32(offset + 42, true);
+    const name = dec.decode(u8.subarray(offset + 46, offset + 46 + nameLen)).replace(/\\/g, "/");
+    offset += 46 + nameLen + extraLen + commentLen;
+    if (name.endsWith("/") || name.includes("__MACOSX/")) continue;
+
+    const low = name.toLowerCase();
+    if (!(low.endsWith(".ch") || low.endsWith(".ms") || low.endsWith("acq.txt") || low.endsWith("sample.xml") || low.endsWith("msparms.txt") || low.endsWith("run.log"))) {
+      continue;
+    }
+    const lNameLen = dv.getUint16(localOff + 26, true);
+    const lExtraLen = dv.getUint16(localOff + 28, true);
+    const dataStart = localOff + 30 + lNameLen + lExtraLen;
+    const compBytes = u8.subarray(dataStart, dataStart + compSize);
+    if (method === 0) {
+      files[name] = compBytes.slice().buffer;
+    } else if (method === 8) {
+      const ds = new DecompressionStream("deflate-raw");
+      const ab = await new Response(new Blob([compBytes]).stream().pipeThrough(ds)).arrayBuffer();
+      files[name] = ab;
+    }
+  }
+  return files;
+}
+
+// === CLIENT-SIDE AGILENT CHEMSTATION PARSERS (.ch & .MS & acq.txt) ===
+function decodeTextAuto(ab) {
+  const u8 = new Uint8Array(ab);
+  if (u8.length >= 2 && ((u8[0] === 0xff && u8[1] === 0xfe) || (u8[0] === 0xfe && u8[1] === 0xff))) {
+    return new TextDecoder(u8[0] === 0xff ? "utf-16le" : "utf-16be").decode(u8).replace(/\r\n?/g, "\n");
+  }
+  if (u8.length > 4 && u8[1] === 0 && u8[3] === 0) {
+    return new TextDecoder("utf-16le").decode(u8).replace(/\r\n?/g, "\n");
+  }
+  return new TextDecoder("utf-8").decode(u8).replace(/\r\n?/g, "\n");
+}
+
+function readUtf16Pascal(u8, off) {
+  if (off >= u8.length) return "";
+  const len = u8[off];
+  if (!len || off + 1 + len * 2 > u8.length) return "";
+  return new TextDecoder("utf-16le").decode(u8.subarray(off + 1, off + 1 + len * 2)).replace(/\0/g, "").trim();
+}
+
+function parseAgilentCH(ab, fname) {
+  const dv = new DataView(ab);
+  const u8 = new Uint8Array(ab);
+  const vlen = u8[0];
+  const ver = new TextDecoder("ascii").decode(u8.subarray(1, 1 + vlen)).trim();
+  if (!["130", "179", "181"].includes(ver)) throw new Error(`Unsupported .ch version ${ver}`);
+  const dataOff = (dv.getUint32(0x108, false) - 1) * 512;
+  const startMs = dv.getInt32(0x11a, false);
+  const endMs = dv.getInt32(0x11e, false);
+  const units = readUtf16Pascal(u8, 4172) || "mAU";
+  const label = readUtf16Pascal(u8, 4213) || fname;
+  const intercept = dv.getFloat64(4724, false);
+  let slope = dv.getFloat64(4732, false);
+  if (!slope) slope = 1.0;
+
+  let vals = [];
+  if (ver === "179") {
+    const n = Math.floor((u8.length - dataOff) / 8);
+    for (let i = 0; i < n; i++) vals.push(dv.getFloat64(dataOff + i * 8, true));
+  } else {
+    let pos = dataOff, cur = 0;
+    while (pos + 2 <= u8.length) {
+      const flag = u8[pos], count = u8[pos + 1];
+      pos += 2;
+      if (flag === 0x10) {
+        for (let k = 0; k < count && pos + 2 <= u8.length; k++) {
+          const delta = dv.getInt16(pos, false);
+          pos += 2;
+          if (delta === -32768) {
+            if (pos + 4 > u8.length) break;
+            cur = dv.getInt32(pos, false);
+            pos += 4;
+          } else cur += delta;
+          vals.push(cur * slope + intercept);
+        }
+      } else break;
+    }
+  }
+  const sMin = startMs / 60000, eMin = endMs / 60000;
+  const rt = vals.map((_, i) => vals.length > 1 ? sMin + (eMin - sMin) * i / (vals.length - 1) : sMin);
+  const mWl = label.match(/(?:Wavelength|Sig)\s*=\s*(\d+(?:\.\d+)?)/i);
+  return { label, units, wavelength: mWl ? Number(mWl[1]) : null, rt, intensity: vals };
+}
+
+function parseAgilentMS(ab) {
+  const dv = new DataView(ab);
+  const u8 = new Uint8Array(ab);
+  const vlen = u8[0];
+  const ver = new TextDecoder("ascii").decode(u8.subarray(1, 1 + vlen)).trim();
+  if (ver !== "2") throw new Error(`Unsupported .MS version ${ver}`);
+  const dirOff = dv.getUint32(0x104, false) * 2 - 2;
+  const numScans = dv.getInt32(0x116, false);
+  const pow8 = [1, 8, 64, 512];
+  const rt = [], tic = [], bpc = [], bpmz = [], scans = [];
+
+  for (let i = 0; i < numScans; i++) {
+    const doff = dirOff + i * 12;
+    const scanOff = dv.getUint32(doff, false) * 2 - 2;
+    const rtMs = dv.getInt32(doff + 4, false);
+    const ticVal = dv.getInt32(doff + 8, false);
+    rt.push(rtMs / 60000);
+    tic.push(ticVal);
+    if (scanOff + 18 > u8.length) { bpc.push(0); bpmz.push(0); scans.push([]); continue; }
+    const nPeaks = dv.getUint16(scanOff + 12, false);
+    const bpMzRaw = dv.getUint16(scanOff + 14, false);
+    const bpAbRaw = dv.getUint16(scanOff + 16, false);
+    bpmz.push(bpMzRaw / 20);
+    bpc.push((bpAbRaw & 0x3fff) * pow8[bpAbRaw >> 14]);
+    const pk = [];
+    for (let j = nPeaks - 1; j >= 0; j--) {
+      const p = scanOff + 18 + j * 4;
+      if (p + 4 > u8.length) continue;
+      const mz = dv.getUint16(p, false) / 20;
+      const abRaw = dv.getUint16(p + 2, false);
+      pk.push([mz, (abRaw & 0x3fff) * pow8[abRaw >> 14]]);
+    }
+    scans.push(pk);
+  }
+  return { rt, tic, bpc, bpmz, scans };
+}
+
+function parseAcqMetadata(acqText, sampleXml, msParms, runLog, folderName) {
+  const m = {
+    sample_name: folderName.replace(/\.D$/i, ""),
+    folder_name: folderName,
+    acquired_at: "", instrument: "Agilent LC/MSD", method_name: "",
+    flow_ml_min: null, stop_time_min: null, column_temp_c: null, injection_vol_ul: null,
+    solvent_a: "", solvent_b: "", gradient: [],
+    uv_wavelength_nm: null, uv_sampling_hz: null,
+    ms_ionization: "API-ES", ms_polarity: "Positive", ms_mass_range: [100, 2000], ms_fragmentor_v: null,
+    vial_location: "", raw_acq_text: acqText || "",
+  };
+  if (sampleXml) {
+    const nm = sampleXml.match(/<Name>([^<]+)<\/Name>/); if (nm) m.sample_name = nm[1].trim();
+    const am = sampleXml.match(/<ACQMethodPath>([^<]+)<\/ACQMethodPath>/); if (am) m.method_name = am[1].replace(/\\/g, "/").split("/").pop();
+  }
+  if (msParms) { const dt = msParms.match(/Date acquired\s*:\s*(.+)/); if (dt) m.acquired_at = dt[1].trim(); }
+  if (runLog) { const vl = runLog.match(/location\s+'?(\d+)'?/i); if (vl) m.vial_location = `Vial ${vl[1]}`; }
+  if (acqText) {
+    const g = (re) => { const r = acqText.match(re); return r ? r[1].trim() : null; };
+    if (!m.method_name) m.method_name = g(/Acq\.\s*Method\s*:\s*(.+)/) || "";
+    const fl = g(/Flow:\s*([\d.]+)\s*mL\/min/); if (fl) m.flow_ml_min = +fl;
+    const st = g(/Stoptime:\s*([\d.]+)\s*min/); if (st) m.stop_time_min = +st;
+    const iv = g(/Injection Volume:\s*([\d.]+)\s*[µu]L/); if (iv) m.injection_vol_ul = +iv;
+    const ct = g(/Temperature:\s*([\d.]+)\s*°?C/); if (ct) m.column_temp_c = +ct;
+    const sa = acqText.match(/^\s*A\s+(.+?)\s+Yes\s+[\d.]+/m); if (sa) m.solvent_a = sa[1].trim();
+    const sb = acqText.match(/^\s*B\s+(.+?)\s+Yes\s+[\d.]+/m); if (sb) m.solvent_b = sb[1].trim();
+    const wl = g(/Signal Wavelength:\s*([\d.]+)\s*nm/); if (wl) m.uv_wavelength_nm = +wl;
+    const hz = g(/Signal Peakwidth:.*?\(([\d.]+)\s*Hz\)/); if (hz) m.uv_sampling_hz = +hz;
+    const hw = g(/Mass Spectrometer Detector\s*\(([^)]+)\)/); if (hw) m.instrument = `Agilent LC + ${hw} MSD`;
+    const tt = acqText.match(/Timetable\s*\n\s*Time\s+A\s+B\s+Flow[\s\S]*?\n-+\s*\n([\s\S]*?)(?:\n\s*\n\s*\n|Instrument Curves)/);
+    if (tt) {
+      for (const line of tt[1].split("\n")) {
+        const s = line.trim(); if (!s) continue;
+        const nums = s.match(/\d+(?:\.\d+)?/g) || [];
+        if (s.startsWith("Start") && nums.length >= 3) m.gradient.push({ time_min: 0, percent_a: +nums[0], percent_b: +nums[1], flow_ml_min: +nums[2] });
+        else if (nums.length >= 4) m.gradient.push({ time_min: +nums[0], percent_a: +nums[1], percent_b: +nums[2], flow_ml_min: +nums[3] });
+      }
+    }
+    const s1 = acqText.split("[Signal 1]")[1];
+    if (s1) {
+      const ion = s1.match(/Ionization Mode\s*:\s*(.+)/); if (ion) m.ms_ionization = ion[1].trim();
+      const pol = s1.match(/Polarity\s*:\s*(.+)/); if (pol) m.ms_polarity = pol[1].trim();
+      const sc = s1.match(/^\s*[\d.]+\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)/m);
+      if (sc) { m.ms_mass_range = [+sc[1], +sc[2]]; m.ms_fragmentor_v = +sc[3]; }
+    }
+  }
+  return m;
+}
+
+function buildRunsFromFileMap(fileMap) {
+  const groups = {};
+  for (const [path, ab] of Object.entries(fileMap)) {
+    const parts = path.split("/");
+    const dIdx = parts.findIndex((p) => p.toUpperCase().endsWith(".D"));
+    if (dIdx < 0) continue;
+    const dPath = parts.slice(0, dIdx + 1).join("/");
+    const rel = parts.slice(dIdx + 1).join("/");
+    if (!groups[dPath]) groups[dPath] = { folder: parts[dIdx], files: {} };
+    groups[dPath].files[rel.toUpperCase()] = { name: rel, ab };
+  }
+  const parsed = [];
+  for (const g of Object.values(groups)) {
+    const f = g.files;
+    const chEntry = Object.values(f).find((x) => x.name.toLowerCase().endsWith(".ch") && !x.name.includes("/"));
+    const msEntry = Object.values(f).find((x) => x.name.toLowerCase().endsWith(".ms") && x.name.toUpperCase() !== "ACQ.MS" && !x.name.includes("/"));
+    if (!chEntry && !msEntry) continue;
+    const uv = chEntry ? parseAgilentCH(chEntry.ab, chEntry.name) : null;
+    const ms = msEntry ? parseAgilentMS(msEntry.ab) : null;
+    const meta = parseAcqMetadata(
+      f["ACQ.TXT"] ? decodeTextAuto(f["ACQ.TXT"].ab) : "",
+      f["SAMPLE.XML"] ? decodeTextAuto(f["SAMPLE.XML"].ab) : "",
+      f["MSPARMS.TXT"] ? decodeTextAuto(f["MSPARMS.TXT"].ab) : "",
+      f["RUN.LOG"] ? decodeTextAuto(f["RUN.LOG"].ab) : "",
+      g.folder
+    );
+    parsed.push({ run_id: "run_" + Math.random().toString(36).slice(2, 9), metadata: meta, uv, ms });
+  }
+  return parsed;
+}
+
+// === SIGNAL PROCESSING ===
+function movingSmooth(y, win) {
+  if (win < 3 || y.length < 5) return y.slice();
+  const half = Math.floor(win / 2), out = new Array(y.length);
+  for (let i = 0; i < y.length; i++) {
+    let s = 0, c = 0;
+    for (let j = Math.max(0, i - half); j <= Math.min(y.length - 1, i + half); j++) { s += y[j]; c++; }
+    out[i] = s / c;
+  }
+  return out;
+}
+
+function estimateBaseline(y) {
+  const n = y.length;
+  if (n < 10) return new Array(n).fill(0);
+  const win = Math.max(25, Math.floor(n / 18));
+  let bl = new Array(n);
+  for (let i = 0; i < n; i++) {
+    let mn = Infinity;
+    const a = Math.max(0, i - win), b = Math.min(n - 1, i + win);
+    for (let j = a; j <= b; j += 2) if (y[j] < mn) mn = y[j];
+    bl[i] = mn;
+  }
+  for (let pass = 0; pass < 3; pass++) {
+    const nxt = new Array(n), sw = Math.max(15, Math.floor(win * 0.7));
+    let sum = 0, cnt = 0;
+    for (let i = 0; i < Math.min(n, sw); i++) { sum += bl[i]; cnt++; }
+    for (let i = 0; i < n; i++) {
+      if (i + sw < n) { sum += bl[i + sw]; cnt++; }
+      if (i - sw - 1 >= 0) { sum -= bl[i - sw - 1]; cnt--; }
+      nxt[i] = Math.min(sum / cnt, y[i]);
+    }
+    bl = nxt;
+  }
+  return bl;
+}
+
+function processSignal(y, doBL, smoothWin) {
+  const sm = movingSmooth(y, smoothWin);
+  if (!doBL) return { y: sm, bl: new Array(y.length).fill(0) };
+  const bl = estimateBaseline(sm);
+  return { y: sm.map((v, i) => v - bl[i]), bl };
+}
+
+function getMsSummaryAt(ms, rtTarget, delayMin) {
+  if (!ms || !ms.rt.length) return { bp: null, top: [] };
+  const target = rtTarget + delayMin;
+  let best = 0, bestD = Infinity;
+  for (let i = 0; i < ms.rt.length; i++) {
+    const d = Math.abs(ms.rt[i] - target);
+    if (d < bestD) { bestD = d; best = i; }
+  }
+  if (bestD > 0.5) return { bp: null, top: [] };
+  const sc = ms.scans[best];
+  if (!sc || !sc.length) return { bp: null, top: [] };
+  const sorted = sc.slice().sort((a, b) => b[1] - a[1]);
+  return { bp: +sorted[0][0].toFixed(2), top: sorted.slice(0, 3) };
+}
+
+function detectPeaksUV(run) {
+  if (!run?.uv) return [];
+  const rt = run.uv.rt;
+  const { y } = processSignal(run.uv.intensity, state.baselineCorrect, Math.max(state.smoothWindow, 5));
+  const n = y.length;
+  if (n < 5) return [];
+  let yMin = Infinity, yMax = -Infinity;
+  for (let i = 0; i < n; i++) if (rt[i] >= state.rtMin) { if (y[i] < yMin) yMin = y[i]; if (y[i] > yMax) yMax = y[i]; }
+  const span = yMax - yMin; if (span <= 0) return [];
+  const promThresh = span * (state.prominencePct / 100), minHeight = yMax * 0.01;
+  const dt = rt.length > 1 ? (rt[rt.length - 1] - rt[0]) / (rt.length - 1) : 0.01;
+  const minDist = Math.max(2, Math.round(0.08 / Math.max(dt, 1e-5)));
+
+  const cands = [];
+  for (let i = 2; i < n - 2; i++) {
+    if (rt[i] < state.rtMin) continue;
+    if (y[i] >= minHeight && y[i] >= y[i - 1] && y[i] > y[i + 1]) {
+      let l = i; while (l > 0 && y[l - 1] <= y[l] && y[l] > 0) l--;
+      let r = i; while (r < n - 1 && y[r + 1] <= y[r] && y[r] > 0) r++;
+      if (y[i] - Math.max(y[l], y[r]) >= promThresh) cands.push({ idx: i, l, r, height: y[i] });
+    }
+  }
+  cands.sort((a, b) => b.height - a.height);
+  const kept = [];
+  for (const c of cands) if (kept.every((k) => Math.abs(k.idx - c.idx) >= minDist)) kept.push(c);
+  kept.sort((a, b) => a.idx - b.idx);
+
+  const raw = [];
+  for (const c of kept) {
+    let area = 0;
+    const yL = y[c.l], yR = y[c.r], len = Math.max(1, c.r - c.l);
+    for (let j = c.l; j < c.r; j++) {
+      const bl0 = yL + (yR - yL) * (j - c.l) / len, bl1 = yL + (yR - yL) * (j + 1 - c.l) / len;
+      area += 0.5 * (Math.max(0, y[j] - bl0) + Math.max(0, y[j + 1] - bl1)) * (rt[j + 1] - rt[j]);
+    }
+    if (area <= 0) continue;
+    const msSum = getMsSummaryAt(run.ms, rt[c.idx], state.msDelayMin);
+    raw.push({ rt: +rt[c.idx].toFixed(4), rt_start: +rt[c.l].toFixed(4), rt_end: +rt[c.r].toFixed(4), height: +y[c.idx].toFixed(2), area: +area.toFixed(3), base_peak_mz: msSum.bp });
+  }
+  const tot = raw.reduce((s, p) => s + p.area, 0) || 1;
+  return raw.map((p, i) => ({ ...p, peak_no: i + 1, label: `Peak ${i + 1}`, area_pct: +(p.area / tot * 100).toFixed(2) }));
+}
+
+function integrateManual(run, ranges) {
+  if (!run?.uv || !ranges.length) return [];
+  const rt = run.uv.rt;
+  const { y } = processSignal(run.uv.intensity, state.baselineCorrect, 0);
+  const raw = [];
+  ranges.forEach((rng, idx) => {
+    const t0 = Math.min(rng.rt_start, rng.rt_end), t1 = Math.max(rng.rt_start, rng.rt_end);
+    let i0 = -1, i1 = -1;
+    for (let i = 0; i < rt.length; i++) { if (rt[i] >= t0 && i0 < 0) i0 = i; if (rt[i] <= t1) i1 = i; }
+    if (i0 < 0 || i1 <= i0) return;
+    const yL = y[i0], yR = y[i1], len = i1 - i0;
+    let area = 0, maxH = -1, apexIdx = i0;
+    for (let j = i0; j < i1; j++) {
+      const bl0 = yL + (yR - yL) * (j - i0) / len, bl1 = yL + (yR - yL) * (j + 1 - i0) / len;
+      const v0 = Math.max(0, y[j] - bl0), v1 = Math.max(0, y[j + 1] - bl1);
+      if (v0 > maxH) { maxH = v0; apexIdx = j; }
+      area += 0.5 * (v0 + v1) * (rt[j + 1] - rt[j]);
+    }
+    const msSum = getMsSummaryAt(run.ms, rt[apexIdx], state.msDelayMin);
+    raw.push({ id: rng.id, peak_no: idx + 1, label: rng.label || `Peak ${idx + 1}`, rt: +rt[apexIdx].toFixed(4), rt_start: +rt[i0].toFixed(4), rt_end: +rt[i1].toFixed(4), height: +Math.max(0, maxH).toFixed(2), area: +area.toFixed(3), base_peak_mz: msSum.bp });
+  });
+  const tot = raw.reduce((s, p) => s + p.area, 0) || 1;
+  return raw.map((p) => ({ ...p, area_pct: +(p.area / tot * 100).toFixed(2) }));
+}
+
+function extractSpectrumJS(ms, rtStart, rtEnd, bgStart, bgEnd, delayMin) {
+  if (!ms || !ms.rt.length) return null;
+  const aligned = ms.rt.map((x) => x - delayMin);
+  let sigIdx = [];
+  if (rtEnd === null || Math.abs(rtEnd - rtStart) < 1e-4) {
+    let best = 0, bestD = Infinity;
+    for (let i = 0; i < aligned.length; i++) { const d = Math.abs(aligned[i] - rtStart); if (d < bestD) { bestD = d; best = i; } }
+    sigIdx = [best];
+  } else {
+    const a = Math.min(rtStart, rtEnd), b = Math.max(rtStart, rtEnd);
+    for (let i = 0; i < aligned.length; i++) if (aligned[i] >= a && aligned[i] <= b) sigIdx.push(i);
+    if (!sigIdx.length) {
+      let best = 0, bestD = Infinity, mid = (a + b) / 2;
+      for (let i = 0; i < aligned.length; i++) { const d = Math.abs(aligned[i] - mid); if (d < bestD) { bestD = d; best = i; } }
+      sigIdx = [best];
+    }
+  }
+  const binScans = (idxs) => {
+    const map = new Map();
+    for (const idx of idxs) for (const [m, v] of ms.scans[idx]) { const key = Math.round(m * 10); map.set(key, (map.get(key) || 0) + v); }
+    for (const [k, v] of map.entries()) map.set(k, v / idxs.length);
+    return map;
+  };
+  const sigMap = binScans(sigIdx);
+  let bgCount = 0;
+  if (bgStart !== null && bgEnd !== null) {
+    const a = Math.min(bgStart, bgEnd), b = Math.max(bgStart, bgEnd);
+    const bgIdx = [];
+    for (let i = 0; i < aligned.length; i++) if (aligned[i] >= a && aligned[i] <= b) bgIdx.push(i);
+    bgCount = bgIdx.length;
+    if (bgCount > 0) {
+      const bgMap = binScans(bgIdx);
+      for (const [k, v] of Array.from(sigMap.entries())) {
+        const sub = v - (bgMap.get(k) || 0);
+        if (sub <= 0) sigMap.delete(k); else sigMap.set(k, sub);
+      }
+    }
+  }
+  const keys = Array.from(sigMap.keys()).sort((a, b) => a - b);
+  let maxI = 0; for (const k of keys) if (sigMap.get(k) > maxI) maxI = sigMap.get(k);
+  const mz = [], intensity = [], rel = [];
+  for (const k of keys) {
+    const v = sigMap.get(k), r = maxI > 0 ? v / maxI * 100 : 0;
+    if (r >= 0.3) { mz.push(k / 10); intensity.push(v); rel.push(r); }
+  }
+  const order = mz.map((_, i) => i).sort((a, b) => intensity[b] - intensity[a]);
+  const top = [];
+  for (const idx of order) {
+    if (top.every((p) => Math.abs(p.mz - mz[idx]) > 0.45)) {
+      top.push({ mz: mz[idx], intensity: intensity[idx], rel: rel[idx] });
+      if (top.length >= 12) break;
+    }
+  }
+  return { mz, intensity, rel, n_scans: sigIdx.length, bg_scans: bgCount, rt_start: aligned[sigIdx[0]], rt_end: aligned[sigIdx[sigIdx.length - 1]], top };
+}
+
+function extractEICJS(ms, targetMz, tol, delayMin, smoothWin) {
+  const lo = targetMz - tol, hi = targetMz + tol;
+  const rt = ms.rt.map((x) => x - delayMin);
+  let vals = ms.scans.map((sc) => {
+    let s = 0;
+    for (let i = 0; i < sc.length; i++) if (sc[i][0] >= lo && sc[i][0] <= hi) s += sc[i][1];
+    return s;
+  });
+  if (smoothWin >= 3) vals = movingSmooth(vals, smoothWin);
+  let maxI = 0, maxRt = rt[0] || 0;
+  for (let i = 0; i < vals.length; i++) if (vals[i] > maxI) { maxI = vals[i]; maxRt = rt[i]; }
+  return { rt, intensity: vals, maxI, maxRt };
+}
+
+// === CHEMISTRY ===
+function parseFormulaCounts(formula) {
+  const clean = formula.trim(), counts = {};
+  let rebuilt = "";
+  const re = /([A-Z][a-z]?)(\d*)/g;
+  let m;
+  while ((m = re.exec(clean)) !== null) {
+    const el = m[1], n = m[2] ? parseInt(m[2], 10) : 1;
+    if (!ELEMENT_ISOTOPES[el]) throw new Error(t("errElem")(el));
+    counts[el] = (counts[el] || 0) + n;
+    rebuilt += m[0];
+  }
+  if (rebuilt !== clean || !Object.keys(counts).length) throw new Error(t("errFormula")(formula));
+  return counts;
+}
+
+function parseSmilesCounts(smiles) {
+  const s = smiles.trim();
+  const valence = { B: 3, C: 4, N: 3, O: 2, P: 3, S: 2, F: 1, Cl: 1, Br: 1, I: 1 };
+  const aromVal = { c: 4, n: 3, o: 2, s: 2, p: 3 };
+  const atoms = [], stack = [], rings = {};
+  let prev = -1, pendingBond = 1, i = 0;
+  while (i < s.length) {
+    const ch = s[i];
+    if (ch === "(") { stack.push(prev); i++; continue; }
+    if (ch === ")") { prev = stack.pop(); i++; continue; }
+    if (ch === ".") { prev = -1; pendingBond = 1; i++; continue; }
+    if (ch === "=") { pendingBond = 2; i++; continue; }
+    if (ch === "#") { pendingBond = 3; i++; continue; }
+    if (ch === "-" || ch === "/" || ch === "\\") { pendingBond = 1; i++; continue; }
+    if (ch === ":") { pendingBond = 1.5; i++; continue; }
+    if (/[0-9%]/.test(ch)) {
+      let rnum = ch;
+      if (ch === "%") { rnum = s.slice(i + 1, i + 3); i += 3; } else i++;
+      if (rings[rnum] !== undefined) {
+        const other = rings[rnum];
+        const b = (pendingBond === 1 && atoms[prev].arom && atoms[other].arom) ? 1.5 : pendingBond;
+        atoms[prev].bo += b; atoms[other].bo += b; delete rings[rnum];
+      } else rings[rnum] = prev;
+      pendingBond = 1; continue;
+    }
+    let el = null, arom = false, expH = null;
+    if (ch === "[") {
+      const end = s.indexOf("]", i);
+      if (end < 0) throw new Error("SMILES bracket error");
+      const inner = s.slice(i + 1, end);
+      const bm = inner.match(/^\d*([A-Z][a-z]?|[cnosp])(?:@+)?(?:H(\d*))?/);
+      if (!bm) throw new Error(`SMILES error: [${inner}]`);
+      el = bm[1]; arom = el === el.toLowerCase(); if (arom) el = el.toUpperCase();
+      expH = inner.includes("H") ? (bm[2] ? parseInt(bm[2], 10) : 1) : 0;
+      i = end + 1;
+    } else if (s.startsWith("Cl", i) || s.startsWith("Br", i)) { el = s.slice(i, i + 2); i += 2; }
+    else if (/[BCNOPSFI]/.test(ch)) { el = ch; i++; }
+    else if (/[cnosp]/.test(ch)) { el = ch.toUpperCase(); arom = true; i++; }
+    else throw new Error(`SMILES char error: '${ch}'`);
+    if (!ELEMENT_ISOTOPES[el]) throw new Error(t("errElem")(el));
+    const idx = atoms.length;
+    atoms.push({ el, arom, expH, bo: 0 });
+    if (prev >= 0) {
+      const b = (pendingBond === 1 && arom && atoms[prev].arom) ? 1.5 : pendingBond;
+      atoms[prev].bo += b; atoms[idx].bo += b;
+    }
+    prev = idx; pendingBond = 1;
+  }
+  const counts = {};
+  for (const a of atoms) {
+    counts[a.el] = (counts[a.el] || 0) + 1;
+    const h = a.expH !== null ? a.expH : Math.max(0, Math.round((a.arom ? (aromVal[a.el.toLowerCase()] || 3) : (valence[a.el] || 0)) - a.bo));
+    if (h > 0) counts.H = (counts.H || 0) + h;
+  }
+  const order = ["C", "H", ...Object.keys(counts).filter((k) => k !== "C" && k !== "H").sort()];
+  return { counts, formula: order.filter((k) => counts[k]).map((k) => k + (counts[k] > 1 ? counts[k] : "")).join("") };
+}
+
+function resolveCompound(query) {
+  const q = query.trim();
+  if (!q) throw new Error(t("errEmptyQuery"));
+  if (/^\d+(?:\.\d+)?$/.test(q)) { const mw = parseFloat(q); return { type: "mw", formula: null, counts: null, exact: mw, avg: mw }; }
+  if (/^([A-Z][a-z]?\d*)+$/.test(q) && /\d/.test(q)) {
+    try {
+      const counts = parseFormulaCounts(q);
+      let exact = 0, avg = 0;
+      for (const [el, n] of Object.entries(counts)) { exact += ELEMENT_ISOTOPES[el][0] * n; avg += ELEMENT_AVG[el] * n; }
+      return { type: "formula", formula: q, counts, exact, avg };
+    } catch {}
+  }
+  const { counts, formula } = parseSmilesCounts(q);
+  let exact = 0, avg = 0;
+  for (const [el, n] of Object.entries(counts)) { exact += ELEMENT_ISOTOPES[el][0] * n; avg += ELEMENT_AVG[el] * n; }
+  return { type: "smiles", formula, counts, exact, avg };
+}
+
+function polyPow(dist, n) {
+  let res = new Map([[0, 1]]), base = new Map(dist), exp = n;
+  while (exp > 0) {
+    if (exp & 1) {
+      const nxt = new Map();
+      for (const [k1, v1] of res) for (const [k2, v2] of base) { const v = v1 * v2; if (v >= 1e-6) nxt.set(k1 + k2, (nxt.get(k1 + k2) || 0) + v); }
+      res = nxt;
+    }
+    exp >>= 1;
+    if (exp > 0) {
+      const nb = new Map();
+      for (const [k1, v1] of base) for (const [k2, v2] of base) { const v = v1 * v2; if (v >= 1e-6) nb.set(k1 + k2, (nb.get(k1 + k2) || 0) + v); }
+      base = nb;
+    }
+  }
+  return res;
+}
+
+function simulateIsotopeJS(info, adductName, ms, rtCenter) {
+  if (!info.counts) throw new Error(t("errIsoNeedFormula"));
+  const ad = ADDUCTS.find((a) => a[0] === adductName) || ADDUCTS[0];
+  const [, , mult, charge, deltaM, fDelta] = ad;
+  const counts = {};
+  for (const [el, n] of Object.entries(info.counts)) counts[el] = n * mult;
+  for (const [el, d] of Object.entries(fDelta)) { counts[el] = (counts[el] || 0) + d; if (counts[el] <= 0) delete counts[el]; }
+
+  let tot = new Map([[0, 1]]);
+  for (const [el, n] of Object.entries(counts)) {
+    if (!ELEMENT_ISOTOPES[el] || n <= 0) continue;
+    const conv = polyPow(ELEMENT_ISOTOPES[el][1], n), nxt = new Map();
+    for (const [k1, v1] of tot) for (const [k2, v2] of conv) { const v = v1 * v2; if (v >= 1e-5) nxt.set(k1 + k2, (nxt.get(k1 + k2) || 0) + v); }
+    tot = nxt;
+  }
+  const monoMz = (mult * info.exact + deltaM) / charge, step = 1.003355 / charge;
+  let maxP = 0; for (const v of tot.values()) if (v > maxP) maxP = v;
+  const theo = [];
+  for (const off of Array.from(tot.keys()).sort((a, b) => a - b)) {
+    const rel = tot.get(off) / maxP * 100;
+    if (rel >= 0.5) theo.push({ offset: off, label: off === 0 ? "M" : (off > 0 ? `M+${off}` : `M${off}`), mz: +(monoMz + off * step).toFixed(3), rel: +rel.toFixed(2) });
+  }
+  let obs = [], cosine = null;
+  if (ms && rtCenter !== null && !Number.isNaN(rtCenter)) {
+    const sp = extractSpectrumJS(ms, rtCenter - 0.08, rtCenter + 0.08, state.bgRange?.start ?? null, state.bgRange?.end ?? null, state.msDelayMin);
+    if (sp) {
+      const lo = monoMz - 2, hi = monoMz + 7;
+      let wMax = 0; const win = [];
+      for (let i = 0; i < sp.mz.length; i++) if (sp.mz[i] >= lo && sp.mz[i] <= hi) { win.push([sp.mz[i], sp.intensity[i]]); if (sp.intensity[i] > wMax) wMax = sp.intensity[i]; }
+      if (wMax > 0) {
+        obs = win.map(([m, v]) => ({ mz: m, rel: v / wMax * 100 })).filter((x) => x.rel >= 0.5);
+        let dot = 0, nt = 0, no = 0;
+        for (const tp of theo) {
+          let best = 0;
+          for (const [m, v] of win) if (Math.abs(m - tp.mz) <= 0.45 && v > best) best = v;
+          dot += tp.rel * best; nt += tp.rel * tp.rel; no += best * best;
+        }
+        cosine = (nt > 0 && no > 0) ? dot / (Math.sqrt(nt) * Math.sqrt(no)) : 0;
+      }
+    }
+  }
+  return { formula: info.formula, adduct: ad[0], monoMz, theo, obs, cosine };
+}
+
+// === CANVAS HELPERS ===
+function setupCanvas(canvas) {
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.parentElement.getBoundingClientRect();
+  const w = Math.max(300, Math.floor(rect.width)), h = Math.max(160, Math.floor(rect.height));
+  if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+    canvas.width = Math.floor(w * dpr); canvas.height = Math.floor(h * dpr);
+  }
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  return { ctx, w, h };
+}
+function niceTicks(min, max, count = 6) {
+  const span = max - min; if (span <= 0) return [min];
+  const raw = span / count, mag = Math.pow(10, Math.floor(Math.log10(raw))), norm = raw / mag;
+  const step = (norm <= 1.5 ? 1 : norm <= 3 ? 2 : norm <= 7 ? 5 : 10) * mag;
+  const ticks = [];
+  for (let v = Math.ceil(min / step) * step; v <= max + step * 1e-6; v += step) ticks.push(+v.toFixed(6));
+  return ticks;
+}
+function fmtNum(v) {
+  const av = Math.abs(v);
+  if (av >= 1e6) return (v / 1e6).toFixed(1) + "M";
+  if (av >= 1e4) return (v / 1e3).toFixed(0) + "k";
+  if (av >= 100) return v.toFixed(0);
+  if (av >= 1) return v.toFixed(1);
+  return v.toFixed(2);
+}
+
+// === RENDER CHROMATOGRAM ===
+function renderChromatogram(dragBox = null) {
+  const run = getActiveRun();
+  const canvas = document.getElementById("chromCanvas");
+  const wrap = document.getElementById("chromWrap");
+  if (!run) return;
+
+  const hasUV = Boolean(state.showUV && run.uv);
+  const hasMS = Boolean((state.showTIC || state.showBPC) && run.ms);
+  const hasEIC = Boolean(state.eicTargets.length && run.ms);
+  const panels = [];
+  if (hasUV) panels.push("UV");
+  if (hasMS) panels.push("MS");
+  if (hasEIC) panels.push("EIC");
+  if (!panels.length && run.uv) panels.push("UV");
+
+  wrap.style.height = (panels.length >= 3 ? 430 : panels.length === 2 ? 360 : 270) + "px";
+  const { ctx, w, h } = setupCanvas(canvas);
+
+  const padL = 62, padR = 16, padT = 18, padB = 34, gap = 22;
+  const plotW = w - padL - padR, panelH = (h - padT - padB - gap * (panels.length - 1)) / panels.length;
+
+  let fullMin = 0, fullMax = 13;
+  if (run.uv?.rt.length) { fullMin = run.uv.rt[0]; fullMax = run.uv.rt[run.uv.rt.length - 1]; }
+  else if (run.ms?.rt.length) { fullMin = run.ms.rt[0]; fullMax = run.ms.rt[run.ms.rt.length - 1]; }
+  const x0 = state.zoomX ? state.zoomX[0] : fullMin, x1 = state.zoomX ? state.zoomX[1] : fullMax;
+  const xToPx = (x) => padL + (x - x0) / Math.max(1e-6, x1 - x0) * plotW;
+  const pxToX = (px) => x0 + (px - padL) / plotW * (x1 - x0);
+
+  const uvProc = hasUV ? processSignal(run.uv.intensity, state.baselineCorrect, state.smoothWindow) : null;
+  const msRt = run.ms ? run.ms.rt.map((x) => x - state.msDelayMin) : [];
+  const ticProc = (hasMS && state.showTIC) ? processSignal(run.ms.tic, state.baselineCorrect, state.smoothWindow) : null;
+  const bpcArr = (hasMS && state.showBPC) ? movingSmooth(run.ms.bpc, state.smoothWindow) : null;
+  const eicList = hasEIC ? state.eicTargets.map((et) => ({ ...et, ...extractEICJS(run.ms, et.mz, et.tolerance, state.msDelayMin, state.smoothWindow) })) : [];
+
+  const fullTop = padT, fullBot = h - padB;
+  if (state.bgRange) {
+    const bx0 = Math.max(padL, xToPx(Math.min(state.bgRange.start, state.bgRange.end)));
+    const bx1 = Math.min(padL + plotW, xToPx(Math.max(state.bgRange.start, state.bgRange.end)));
+    if (bx1 > bx0) { ctx.fillStyle = "rgba(245, 158, 11, 0.14)"; ctx.fillRect(bx0, fullTop, bx1 - bx0, fullBot - fullTop); }
+  }
+  if (state.selectedRT) {
+    if (state.selectedRT.end !== null && Math.abs(state.selectedRT.end - state.selectedRT.start) > 0.002) {
+      const sx0 = Math.max(padL, xToPx(Math.min(state.selectedRT.start, state.selectedRT.end)));
+      const sx1 = Math.min(padL + plotW, xToPx(Math.max(state.selectedRT.start, state.selectedRT.end)));
+      if (sx1 > sx0) {
+        ctx.fillStyle = "rgba(13, 148, 136, 0.14)"; ctx.fillRect(sx0, fullTop, sx1 - sx0, fullBot - fullTop);
+        ctx.strokeStyle = "#0d9488"; ctx.setLineDash([4, 3]); ctx.lineWidth = 1.2;
+        ctx.strokeRect(sx0, fullTop, sx1 - sx0, fullBot - fullTop); ctx.setLineDash([]);
+      }
+    } else {
+      const sx = xToPx(state.selectedRT.start);
+      if (sx >= padL && sx <= padL + plotW) {
+        ctx.strokeStyle = "#0d9488"; ctx.setLineDash([4, 3]); ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(sx, fullTop); ctx.lineTo(sx, fullBot); ctx.stroke(); ctx.setLineDash([]);
+      }
+    }
+  }
+
+  const xTicks = niceTicks(x0, x1, 8);
+  const drawSeries = (rtArr, yArr, yMin, yMax, top, ph, color, lw = 1.5, fill = null, dash = []) => {
+    ctx.save(); ctx.beginPath(); ctx.rect(padL, top, plotW, ph); ctx.clip();
+    ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.setLineDash(dash); ctx.beginPath();
+    let started = false, firstPx = padL, lastPx = padL;
+    for (let i = 0; i < rtArr.length; i++) {
+      if (rtArr[i] < x0 - 0.1 || rtArr[i] > x1 + 0.1) continue;
+      const px = xToPx(rtArr[i]), py = top + ph - (yArr[i] - yMin) / Math.max(1e-9, yMax - yMin) * ph;
+      if (!started) { ctx.moveTo(px, py); started = true; firstPx = px; } else ctx.lineTo(px, py);
+      lastPx = px;
+    }
+    ctx.stroke();
+    if (fill && started) {
+      const zPy = top + ph - (0 - yMin) / Math.max(1e-9, yMax - yMin) * ph;
+      ctx.lineTo(lastPx, Math.min(top + ph, zPy)); ctx.lineTo(firstPx, Math.min(top + ph, zPy)); ctx.closePath();
+      ctx.fillStyle = fill; ctx.fill();
+    }
+    ctx.restore();
+  };
+  const rangeY = (rtArr, yArr) => {
+    let mn = Infinity, mx = -Infinity;
+    for (let i = 0; i < rtArr.length; i++) if (rtArr[i] >= x0 && rtArr[i] <= x1) { if (yArr[i] < mn) mn = yArr[i]; if (yArr[i] > mx) mx = yArr[i]; }
+    if (!Number.isFinite(mn)) return [0, 1];
+    mn = Math.min(0, mn);
+    return [mn, mx <= mn ? mn + 1 : mx * 1.14];
+  };
+
+  panels.forEach((pType, pIdx) => {
+    const top = padT + pIdx * (panelH + gap), bot = top + panelH;
+    let yMin = 0, yMax = 1, yTitle = "", legendItems = [];
+    if (pType === "UV" && uvProc) {
+      [yMin, yMax] = rangeY(run.uv.rt, uvProc.y);
+      yTitle = `UV ${run.uv.wavelength || ""}nm (${run.uv.units})`;
+      legendItems.push({ label: run.uv.label, color: "#2563eb" });
+    } else if (pType === "MS") {
+      let mn = 0, mx = 1;
+      if (ticProc) { const [a, b] = rangeY(msRt, ticProc.y); mn = Math.min(mn, a); mx = Math.max(mx, b); legendItems.push({ label: "MS TIC", color: "#0d9488" }); }
+      if (bpcArr)  { const [a, b] = rangeY(msRt, bpcArr);    mn = Math.min(mn, a); mx = Math.max(mx, b); legendItems.push({ label: "MS BPC", color: "#7c3aed" }); }
+      yMin = mn; yMax = mx; yTitle = "MS (Counts)";
+    } else if (pType === "EIC") {
+      let mx = 1;
+      eicList.forEach((e) => { const [, b] = rangeY(e.rt, e.intensity); if (b > mx) mx = b; legendItems.push({ label: e.label, color: e.color }); });
+      yMin = 0; yMax = mx; yTitle = "EIC (Counts)";
+    }
+
+    ctx.strokeStyle = "#f1f5f9"; ctx.lineWidth = 1;
+    for (const yt of niceTicks(yMin, yMax, 4)) {
+      const py = bot - (yt - yMin) / (yMax - yMin) * panelH;
+      ctx.beginPath(); ctx.moveTo(padL, py); ctx.lineTo(padL + plotW, py); ctx.stroke();
+      ctx.fillStyle = "#64748b"; ctx.font = "10px ui-monospace, monospace"; ctx.textAlign = "right";
+      ctx.fillText(fmtNum(yt), padL - 6, py + 3);
+    }
+    for (const xt of xTicks) { const px = xToPx(xt); ctx.beginPath(); ctx.moveTo(px, top); ctx.lineTo(px, bot); ctx.stroke(); }
+    ctx.strokeStyle = "#cbd5e1"; ctx.strokeRect(padL, top, plotW, panelH);
+
+    ctx.font = "600 10.5px sans-serif"; ctx.textAlign = "left";
+    let lx = padL + 6;
+    ctx.fillStyle = "#334155"; ctx.fillText(yTitle, lx, top - 4);
+    lx += ctx.measureText(yTitle).width + 14;
+    for (const li of legendItems) {
+      ctx.fillStyle = li.color; ctx.fillRect(lx, top - 11, 10, 3);
+      ctx.fillStyle = "#475569"; ctx.font = "10px sans-serif"; ctx.fillText(li.label, lx + 13, top - 4);
+      lx += ctx.measureText(li.label).width + 24;
+    }
+
+    if (pType === "UV" && uvProc) {
+      const labeled = [], allowed = new Set();
+      [...lastPeaks].sort((a, b) => b.area_pct - a.area_pct).forEach((p) => {
+        if (labeled.every((r) => Math.abs(r - p.rt) > (x1 - x0) * 0.045)) { labeled.push(p.rt); allowed.add(p.peak_no); }
+      });
+      ctx.save(); ctx.beginPath(); ctx.rect(padL, top, plotW, panelH); ctx.clip();
+      for (const p of lastPeaks) {
+        const px0 = xToPx(p.rt_start), px1 = xToPx(p.rt_end);
+        ctx.fillStyle = "rgba(37, 99, 235, 0.09)"; ctx.fillRect(px0, top, px1 - px0, panelH);
+        if (allowed.has(p.peak_no) && p.rt >= x0 && p.rt <= x1) {
+          const px = xToPx(p.rt), py = Math.max(top + 16, bot - (p.height - yMin) / (yMax - yMin) * panelH - 5);
+          ctx.fillStyle = "#1e293b"; ctx.font = "600 9.5px ui-monospace, monospace"; ctx.textAlign = "center";
+          ctx.fillText(`${p.rt.toFixed(2)} (${p.area_pct.toFixed(1)}%)`, px, py);
+        }
+      }
+      ctx.restore();
+      if (state.showBL && state.baselineCorrect) drawSeries(run.uv.rt, uvProc.bl, yMin, yMax, top, panelH, "#94a3b8", 1, null, [3, 3]);
+      drawSeries(run.uv.rt, uvProc.y, yMin, yMax, top, panelH, "#2563eb", 1.5);
+    } else if (pType === "MS") {
+      if (ticProc) drawSeries(msRt, ticProc.y, yMin, yMax, top, panelH, "#0d9488", 1.5);
+      if (bpcArr)  drawSeries(msRt, bpcArr, yMin, yMax, top, panelH, "#7c3aed", 1.25);
+    } else if (pType === "EIC") {
+      eicList.forEach((e) => drawSeries(e.rt, e.intensity, yMin, yMax, top, panelH, e.color, 1.6, e.color + "1c"));
+    }
+  });
+
+  ctx.fillStyle = "#475569"; ctx.font = "10.5px ui-monospace, monospace"; ctx.textAlign = "center";
+  for (const xt of xTicks) ctx.fillText(xt.toFixed(1), xToPx(xt), fullBot + 14);
+  ctx.font = "600 11px sans-serif";
+  ctx.fillText("Retention Time (min)", padL + plotW / 2, h - 4);
+
+  if (dragBox) {
+    const a = Math.max(padL, Math.min(dragBox.x0, dragBox.x1)), b = Math.min(padL + plotW, Math.max(dragBox.x0, dragBox.x1));
+    const col = state.dragTool === "background" ? "rgba(217,119,6,0.2)" : state.dragTool === "manual_peak" ? "rgba(37,99,235,0.2)" : state.dragTool === "spectrum" ? "rgba(13,148,136,0.2)" : "rgba(15,23,42,0.14)";
+    ctx.fillStyle = col; ctx.fillRect(a, fullTop, b - a, fullBot - fullTop);
+    ctx.strokeStyle = "#334155"; ctx.lineWidth = 1; ctx.strokeRect(a, fullTop, b - a, fullBot - fullTop);
+  }
+  lastChromGeom = { padL, plotW, padT, fullBot, x0, x1, pxToX, xToPx, run, uvProc, msRt, ticProc, eicList };
+}
+
+// === RENDER MASS SPECTRUM ===
+function renderSpectrum() {
+  const run = getActiveRun();
+  const canvas = document.getElementById("specCanvas");
+  const { ctx, w, h } = setupCanvas(canvas);
+  const rangeBadge = document.getElementById("specRangeBadge");
+  const bgBadge = document.getElementById("specBgBadge");
+  const topBar = document.getElementById("topIonsBar");
+
+  if (!run?.ms || !state.selectedRT) {
+    ctx.fillStyle = "#94a3b8"; ctx.font = "12px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText(t("specEmpty"), w / 2, h / 2);
+    rangeBadge.textContent = "-"; bgBadge.classList.add("hidden");
+    topBar.innerHTML = `<span style="font-size:11px;color:var(--muted);">${t("topIonsPrefix")}</span>`;
+    return;
+  }
+
+  const sp = extractSpectrumJS(run.ms, state.selectedRT.start, state.selectedRT.end, state.bgRange?.start ?? null, state.bgRange?.end ?? null, state.msDelayMin);
+  lastSpecData = sp;
+  if (!sp || !sp.mz.length) {
+    ctx.fillStyle = "#94a3b8"; ctx.font = "12px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText(t("specNoData"), w / 2, h / 2);
+    return;
+  }
+
+  rangeBadge.textContent = sp.n_scans === 1 ? `RT ${sp.rt_start.toFixed(3)} min` : `Avg ${sp.rt_start.toFixed(2)}–${sp.rt_end.toFixed(2)} min (${sp.n_scans} scans)`;
+  if (sp.bg_scans > 0) { bgBadge.textContent = `${t("bgSubtracted")} (${sp.bg_scans})`; bgBadge.classList.remove("hidden"); }
+  else bgBadge.classList.add("hidden");
+
+  topBar.innerHTML = `<span style="font-size:11px;color:var(--muted);">${t("topIonsPrefix")}</span>` +
+    sp.top.slice(0, 7).map((p) => `<button class="chip mono" onclick="addEIC(${p.mz.toFixed(1)}, 'm/z ${p.mz.toFixed(1)}')">${p.mz.toFixed(1)} <span style="color:#94a3b8;font-weight:400;">(${p.rel.toFixed(0)}%)</span></button>`).join("");
+
+  const padL = 52, padR = 14, padT = 18, padB = 34;
+  const plotW = w - padL - padR, plotH = h - padT - padB;
+  const x0 = state.specZoomX ? state.specZoomX[0] : Math.max(50, Math.floor(sp.mz[0] / 50) * 50);
+  const x1 = state.specZoomX ? state.specZoomX[1] : Math.ceil(sp.mz[sp.mz.length - 1] / 100) * 100;
+  const vals = state.specRel ? sp.rel : sp.intensity;
+  let yMax = state.specRel ? 114 : 1;
+  if (!state.specRel) {
+    for (let i = 0; i < sp.mz.length; i++) if (sp.mz[i] >= x0 && sp.mz[i] <= x1 && vals[i] > yMax) yMax = vals[i];
+    yMax *= 1.15;
+  }
+  const xToPx = (x) => padL + (x - x0) / Math.max(1e-6, x1 - x0) * plotW;
+  const pxToX = (px) => x0 + (px - padL) / plotW * (x1 - x0);
+
+  ctx.strokeStyle = "#f1f5f9"; ctx.lineWidth = 1;
+  for (const yt of niceTicks(0, yMax, 4)) {
+    const py = padT + plotH - yt / yMax * plotH;
+    ctx.beginPath(); ctx.moveTo(padL, py); ctx.lineTo(padL + plotW, py); ctx.stroke();
+    ctx.fillStyle = "#64748b"; ctx.font = "10px ui-monospace, monospace"; ctx.textAlign = "right";
+    ctx.fillText(fmtNum(yt), padL - 6, py + 3);
+  }
+  for (const xt of niceTicks(x0, x1, 7)) {
+    const px = xToPx(xt);
+    ctx.beginPath(); ctx.moveTo(px, padT); ctx.lineTo(px, padT + plotH); ctx.stroke();
+    ctx.fillStyle = "#64748b"; ctx.font = "10px ui-monospace, monospace"; ctx.textAlign = "center";
+    ctx.fillText(xt.toFixed(0), px, padT + plotH + 14);
+  }
+  ctx.strokeStyle = "#cbd5e1"; ctx.strokeRect(padL, padT, plotW, plotH);
+  ctx.fillStyle = "#475569"; ctx.font = "600 10.5px sans-serif"; ctx.textAlign = "center";
+  ctx.fillText("m/z", padL + plotW / 2, h - 4);
+
+  ctx.save(); ctx.beginPath(); ctx.rect(padL, padT, plotW, plotH); ctx.clip();
+  ctx.strokeStyle = "#0f766e"; ctx.lineWidth = 1.4; ctx.beginPath();
+  for (let i = 0; i < sp.mz.length; i++) {
+    if (sp.mz[i] < x0 || sp.mz[i] > x1) continue;
+    const px = xToPx(sp.mz[i]), py = padT + plotH - vals[i] / yMax * plotH;
+    ctx.moveTo(px, padT + plotH); ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+
+  const minSep = (x1 - x0) * 0.06, labeled = [];
+  ctx.fillStyle = "#0f172a"; ctx.font = "600 10px ui-monospace, monospace"; ctx.textAlign = "center";
+  for (const p of sp.top) {
+    if (p.mz < x0 || p.mz > x1) continue;
+    if (labeled.every((m) => Math.abs(m - p.mz) >= minSep)) {
+      labeled.push(p.mz);
+      const val = state.specRel ? p.rel : p.intensity;
+      const py = Math.max(padT + 11, padT + plotH - val / yMax * plotH - 4);
+      ctx.fillText(p.mz.toFixed(1), xToPx(p.mz), py);
+      if (labeled.length >= 7) break;
+    }
+  }
+  ctx.restore();
+  lastSpecGeom = { padL, plotW, padT, plotH, x0, x1, pxToX, xToPx, vals };
+}
+
+// === RENDER PEAK TABLE ===
+function renderPeaks() {
+  const run = getActiveRun();
+  lastPeaks = !run ? [] : (state.peakMode === "auto" ? detectPeaksUV(run) : integrateManual(run, state.manualRanges));
+  document.getElementById("manualCount").textContent = state.manualRanges.length;
+  document.getElementById("thManualDel").classList.toggle("hidden", state.peakMode !== "manual");
+
+  const tbody = document.getElementById("peakTableBody");
+  if (!lastPeaks.length) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:24px;color:#94a3b8;">${state.peakMode === "auto" ? t("noAutoPeaks") : t("noManualPeaks")}</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = lastPeaks.map((p, idx) => `
+    <tr class="clickable" onclick="jumpToPeak(${p.rt_start}, ${p.rt_end})">
+      <td style="color:#64748b;">${p.peak_no}</td>
+      <td onclick="${state.peakMode === 'manual' ? 'event.stopPropagation()' : ''}">
+        ${state.peakMode === "manual"
+          ? `<input type="text" value="${p.label.replace(/"/g, '&quot;')}" style="width:84px;padding:2px 5px;" onchange="updateManualLabel(${idx}, this.value)" />`
+          : `<strong>${p.label}</strong>`}
+      </td>
+      <td><div class="mono" style="font-weight:700;">${p.rt.toFixed(3)}</div><div class="mono" style="font-size:10px;color:#94a3b8;">${p.rt_start.toFixed(2)}–${p.rt_end.toFixed(2)}</div></td>
+      <td>
+        <strong class="mono" style="color:var(--blue);">${p.area_pct.toFixed(2)}%</strong>
+        <span class="bar-bg"><span class="bar-fill" style="width:${Math.min(100, p.area_pct)}%"></span></span>
+      </td>
+      <td>
+        ${p.base_peak_mz !== null
+          ? `<button class="btn btn-sm mono" style="background:#f0fdfa;color:#0f766e;border-color:#99f6e4;" onclick="event.stopPropagation();addEIC(${p.base_peak_mz}, 'Peak#${p.peak_no} (${p.base_peak_mz.toFixed(1)})')">${p.base_peak_mz.toFixed(1)}</button>`
+          : "-"}
+      </td>
+      ${state.peakMode === "manual" ? `<td onclick="event.stopPropagation()"><button class="btn btn-sm" style="color:var(--rose);" onclick="deleteManual(${idx})">✕</button></td>` : ""}
+    </tr>
+  `).join("");
+}
+
+// === RENDER ISOTOPE CANVAS ===
+function renderIsotopeCanvas() {
+  const canvas = document.getElementById("isoCanvas");
+  const { ctx, w, h } = setupCanvas(canvas);
+  const iso = state.isoResult;
+  if (!iso) {
+    ctx.fillStyle = "#94a3b8"; ctx.font = "12px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText(t("isoEmpty"), w / 2, h / 2);
+    return;
+  }
+  const padL = 48, padR = 16, padT = 26, padB = 34;
+  const plotW = w - padL - padR, plotH = h - padT - padB;
+  const x0 = iso.monoMz - 1.5, x1 = iso.monoMz + 6.5;
+  const xToPx = (x) => padL + (x - x0) / (x1 - x0) * plotW;
+
+  ctx.strokeStyle = "#f1f5f9"; ctx.lineWidth = 1;
+  for (const yt of [0, 25, 50, 75, 100]) {
+    const py = padT + plotH - yt / 124 * plotH;
+    ctx.beginPath(); ctx.moveTo(padL, py); ctx.lineTo(padL + plotW, py); ctx.stroke();
+    ctx.fillStyle = "#64748b"; ctx.font = "10px ui-monospace, monospace"; ctx.textAlign = "right";
+    ctx.fillText(yt + "%", padL - 6, py + 3);
+  }
+  for (let m = Math.ceil(x0); m <= Math.floor(x1); m++) {
+    ctx.fillStyle = "#64748b"; ctx.font = "10px ui-monospace, monospace"; ctx.textAlign = "center";
+    ctx.fillText(m.toFixed(0), xToPx(m), padT + plotH + 14);
+  }
+  ctx.strokeStyle = "#cbd5e1"; ctx.strokeRect(padL, padT, plotW, plotH);
+
+  // Observed sticks first (teal)
+  ctx.strokeStyle = "#0d9488"; ctx.lineWidth = 2; ctx.beginPath();
+  for (const op of iso.obs) {
+    if (op.mz < x0 || op.mz > x1) continue;
+    const px = xToPx(op.mz), py = padT + plotH - op.rel / 124 * plotH;
+    ctx.moveTo(px, padT + plotH); ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+
+  // Theoretical bars (rose) + crisp white-backed pill labels
+  const barW = Math.max(8, plotW / (x1 - x0) * 0.22);
+  for (const tp of iso.theo) {
+    if (tp.mz < x0 || tp.mz > x1) continue;
+    const px = xToPx(tp.mz), bh = tp.rel / 124 * plotH;
+    ctx.fillStyle = "rgba(225, 29, 72, 0.34)"; ctx.strokeStyle = "#e11d48"; ctx.lineWidth = 1.4;
+    ctx.fillRect(px - barW / 2, padT + plotH - bh, barW, bh);
+    ctx.strokeRect(px - barW / 2, padT + plotH - bh, barW, bh);
+
+    const lbl = `${tp.label} (${tp.rel.toFixed(0)}%)`;
+    ctx.font = "600 9.5px ui-monospace, monospace";
+    const tw = ctx.measureText(lbl).width + 6;
+    const ly = Math.max(padT + 11, padT + plotH - bh - 7);
+    ctx.fillStyle = "rgba(255,255,255,0.88)";
+    ctx.fillRect(px - tw / 2, ly - 10, tw, 12);
+    ctx.fillStyle = "#be123c"; ctx.textAlign = "center";
+    ctx.fillText(lbl, px, ly);
+  }
+
+  ctx.font = "10.5px sans-serif"; ctx.textAlign = "left";
+  ctx.fillStyle = "#e11d48"; ctx.fillRect(padL + 6, 8, 10, 6);
+  ctx.fillStyle = "#334155"; ctx.fillText(`${t("isoTheory")} (${iso.formula} ${iso.adduct})`, padL + 20, 15);
+  ctx.fillStyle = "#0d9488"; ctx.fillRect(padL + 210, 8, 10, 6);
+  ctx.fillStyle = "#334155"; ctx.fillText(t("isoObserved"), padL + 224, 15);
+}
+
+// === RENDER COMPARE & REACTION ===
+function renderCompareTab() {
+  document.getElementById("cmpSamplePills").innerHTML = `<span style="font-size:12px;color:var(--muted);font-weight:600;">${t("lblCompareSamples")}</span>` +
+    state.runs.map((r, idx) => {
+      const on = state.compareIds.includes(r.run_id);
+      return `<button class="chip" style="opacity:${on ? 1 : 0.45};border-color:${on ? PALETTE[idx % PALETTE.length] : '#e2e8f0'}" onclick="toggleCompareRun('${r.run_id}')">
+        <span style="width:8px;height:8px;border-radius:50%;background:${PALETTE[idx % PALETTE.length]};display:inline-block;"></span>
+        ${r.metadata.sample_name}
+      </button>`;
+    }).join("");
+
+  document.getElementById("rpChips").innerHTML = state.reactionPeaks.map((rp) =>
+    `<span class="chip mono" style="background:#f1f5f9;"><strong>${rp.label}</strong> (${rp.rt_start.toFixed(2)}–${rp.rt_end.toFixed(2)}m) <button class="chip-x" onclick="deleteRp('${rp.id}')">✕</button></span>`
+  ).join("");
+
+  const activeRuns = state.runs.filter((r) => state.compareIds.includes(r.run_id));
+  const canvas = document.getElementById("cmpCanvas");
+  const { ctx, w, h } = setupCanvas(canvas);
+  if (!activeRuns.length) return;
+
+  const traces = activeRuns.map((run, idx) => {
+    let rt = [], y = [];
+    if (state.cmpSig === "UV" && run.uv) { rt = run.uv.rt; y = processSignal(run.uv.intensity, state.cmpBL, 0).y; }
+    else if (state.cmpSig === "TIC" && run.ms) { rt = run.ms.rt.map((x) => x - state.msDelayMin); y = processSignal(run.ms.tic, state.cmpBL, 0).y; }
+    else if (state.cmpSig === "BPC" && run.ms) { rt = run.ms.rt.map((x) => x - state.msDelayMin); y = run.ms.bpc.slice(); }
+    else if (state.cmpSig === "EIC" && run.ms) { const e = extractEICJS(run.ms, state.cmpMz, state.cmpTol, state.msDelayMin, 0); rt = e.rt; y = e.intensity; }
+    if (state.cmpNorm && y.length) { const mx = Math.max(...y, 1e-9); y = y.map((v) => v / mx * 100); }
+    return { run, rt, y, color: PALETTE[idx % PALETTE.length] };
+  });
+
+  const padL = 56, padR = 16, padT = 26, padB = 34;
+  const plotW = w - padL - padR, plotH = h - padT - padB;
+  const x0 = 0, x1 = Math.max(...traces.map((tr) => tr.rt[tr.rt.length - 1] || 13), 1);
+  const rawMax = Math.max(...traces.flatMap((tr) => tr.y.length ? [Math.max(...tr.y)] : [1]), 1);
+  const stepOff = state.cmpMode === "stacked" ? (state.cmpNorm ? 115 : rawMax * 1.15) : 0;
+  const yMax = state.cmpMode === "stacked" ? stepOff * traces.length : rawMax * 1.12;
+  const xToPx = (x) => padL + (x - x0) / (x1 - x0) * plotW;
+
+  state.reactionPeaks.forEach((rp, idx) => {
+    const a = xToPx(rp.rt_start), b = xToPx(rp.rt_end);
+    ctx.fillStyle = idx % 2 === 0 ? "rgba(37,99,235,0.08)" : "rgba(16,185,129,0.10)";
+    ctx.fillRect(a, padT, b - a, plotH);
+    ctx.fillStyle = "#334155"; ctx.font = "600 10px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText(rp.label, (a + b) / 2, padT + (idx % 2 === 0 ? 12 : 26));
+  });
+
+  ctx.strokeStyle = "#f1f5f9";
+  for (const yt of niceTicks(0, yMax, 5)) {
+    const py = padT + plotH - yt / yMax * plotH;
+    ctx.beginPath(); ctx.moveTo(padL, py); ctx.lineTo(padL + plotW, py); ctx.stroke();
+    ctx.fillStyle = "#64748b"; ctx.font = "10px ui-monospace, monospace"; ctx.textAlign = "right";
+    ctx.fillText(fmtNum(yt), padL - 6, py + 3);
+  }
+  for (const xt of niceTicks(x0, x1, 8)) {
+    ctx.fillStyle = "#64748b"; ctx.font = "10px ui-monospace, monospace"; ctx.textAlign = "center";
+    ctx.fillText(xt.toFixed(1), xToPx(xt), padT + plotH + 14);
+  }
+  ctx.strokeStyle = "#cbd5e1"; ctx.strokeRect(padL, padT, plotW, plotH);
+
+  let lx = padL + 4;
+  traces.forEach((tr, idx) => {
+    const off = state.cmpMode === "stacked" ? (traces.length - 1 - idx) * stepOff : 0;
+    ctx.save(); ctx.beginPath(); ctx.rect(padL, padT, plotW, plotH); ctx.clip();
+    ctx.strokeStyle = tr.color; ctx.lineWidth = 1.6; ctx.beginPath();
+    for (let i = 0; i < tr.rt.length; i++) {
+      const px = xToPx(tr.rt[i]), py = padT + plotH - (tr.y[i] + off) / yMax * plotH;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke(); ctx.restore();
+    ctx.fillStyle = tr.color; ctx.fillRect(lx, 10, 10, 4);
+    ctx.fillStyle = "#334155"; ctx.font = "10.5px sans-serif"; ctx.textAlign = "left";
+    ctx.fillText(tr.run.metadata.sample_name, lx + 14, 15);
+    lx += ctx.measureText(tr.run.metadata.sample_name).width + 28;
+  });
+
+  const tbl = document.getElementById("reactionTable");
+  const head = `<thead><tr><th>${t("colSample")}</th><th>${t("colAcquired")}</th>${state.reactionPeaks.map((rp) => `<th>${rp.label} (${rp.rt_start}–${rp.rt_end}m)</th>`).join("")}<th style="text-align:right;">${t("colTotalArea")}</th></tr></thead>`;
+  const rows = activeRuns.map((run) => {
+    const peaks = integrateManual(run, state.reactionPeaks);
+    const tot = peaks.reduce((s, p) => s + p.area, 0);
+    return `<tr>
+      <td><strong>${run.metadata.sample_name}</strong></td>
+      <td style="color:var(--muted);">${run.metadata.acquired_at || "-"}</td>
+      ${state.reactionPeaks.map((rp) => {
+        const m = peaks.find((p) => p.label === rp.label);
+        return m ? `<td class="mono"><strong style="color:var(--blue);">${m.area_pct.toFixed(1)}%</strong> <span style="font-size:10.5px;color:#64748b;">(Area ${m.area.toFixed(1)}${m.base_peak_mz ? `, m/z ${m.base_peak_mz.toFixed(1)}` : ""})</span></td>` : `<td style="color:#cbd5e1;">0.0%</td>`;
+      }).join("")}
+      <td class="mono" style="text-align:right;">${tot.toFixed(1)}</td>
+    </tr>`;
+  }).join("");
+  tbl.innerHTML = head + `<tbody class="num">${rows}</tbody>`;
+}
+
+// === RENDER METHOD TAB ===
+function renderMethodTab() {
+  const run = getActiveRun();
+  if (!run) return;
+  const m = run.metadata;
+  document.getElementById("methodCards").innerHTML = `
+    <div class="card"><div class="card-body">
+      <div class="sec-title">${t("mCard1")}</div>
+      <div style="display:grid;grid-template-columns:92px 1fr;gap:5px;font-size:12px;">
+        <span style="color:var(--muted);">${t("mSample")}</span><strong>${m.sample_name}</strong>
+        <span style="color:var(--muted);">${t("mInstr")}</span><span>${m.instrument}</span>
+        <span style="color:var(--muted);">${t("mMethod")}</span><span class="mono">${m.method_name || "-"}</span>
+        <span style="color:var(--muted);">${t("mAcq")}</span><span>${m.acquired_at || "-"}</span>
+        <span style="color:var(--muted);">${t("mVial")}</span><span>${m.vial_location || "-"}</span>
+      </div>
+    </div></div>
+    <div class="card"><div class="card-body">
+      <div class="sec-title">${t("mCard2")}</div>
+      <div style="display:grid;grid-template-columns:95px 1fr;gap:5px;font-size:12px;">
+        <span style="color:var(--muted);">${t("mFlowTime")}</span><span class="mono">${m.flow_ml_min ?? "-"} mL/min / ${m.stop_time_min ?? "-"} min</span>
+        <span style="color:var(--muted);">${t("mInjTemp")}</span><span class="mono">${m.injection_vol_ul ?? "-"} µL / ${m.column_temp_c ?? "-"} °C</span>
+        <span style="color:var(--muted);">${t("mSolvA")}</span><span>${m.solvent_a || "-"}</span>
+        <span style="color:var(--muted);">${t("mSolvB")}</span><span>${m.solvent_b || "-"}</span>
+        <span style="color:var(--muted);">UV (VWD)</span><span class="mono">${m.uv_wavelength_nm ?? "-"} nm (${m.uv_sampling_hz ?? "-"} Hz)</span>
+      </div>
+    </div></div>
+    <div class="card"><div class="card-body">
+      <div class="sec-title">${t("mCard3")}</div>
+      <div style="display:grid;grid-template-columns:95px 1fr;gap:5px;font-size:12px;">
+        <span style="color:var(--muted);">${t("mIon")}</span><strong>${m.ms_ionization} ${m.ms_polarity}</strong>
+        <span style="color:var(--muted);">${t("mScan")}</span><span class="mono">${m.ms_mass_range[0]} – ${m.ms_mass_range[1]} m/z</span>
+        <span style="color:var(--muted);">Fragmentor</span><span class="mono">${m.ms_fragmentor_v ?? "-"} V</span>
+      </div>
+    </div></div>
+  `;
+  document.getElementById("gradTableBody").innerHTML = (m.gradient || []).map((g) =>
+    `<tr><td class="mono"><strong>${g.time_min.toFixed(2)}</strong></td><td class="mono">${g.percent_a.toFixed(1)}%</td><td class="mono" style="color:var(--blue);font-weight:700;">${g.percent_b.toFixed(1)}%</td><td class="mono">${g.flow_ml_min.toFixed(3)}</td></tr>`
+  ).join("") || `<tr><td colspan="4" style="text-align:center;color:#94a3b8;">${t("noGrad")}</td></tr>`;
+  document.getElementById("rawAcqPre").textContent = m.raw_acq_text || t("noAcq");
+
+  const canvas = document.getElementById("gradCanvas");
+  const { ctx, w, h } = setupCanvas(canvas);
+  if (!m.gradient?.length) return;
+  const padL = 44, padR = 16, padT = 16, padB = 30, pw = w - padL - padR, ph = h - padT - padB;
+  const maxT = Math.max(...m.gradient.map((g) => g.time_min), 1);
+  const xP = (x) => padL + x / maxT * pw, yP = (v) => padT + ph - v / 105 * ph;
+  ctx.strokeStyle = "#f1f5f9";
+  for (const v of [0, 25, 50, 75, 100]) {
+    const py = yP(v); ctx.beginPath(); ctx.moveTo(padL, py); ctx.lineTo(padL + pw, py); ctx.stroke();
+    ctx.fillStyle = "#64748b"; ctx.font = "10px ui-monospace, monospace"; ctx.textAlign = "right"; ctx.fillText(v + "%", padL - 6, py + 3);
+  }
+  ctx.strokeStyle = "#cbd5e1"; ctx.strokeRect(padL, padT, pw, ph);
+  ctx.beginPath();
+  m.gradient.forEach((g, i) => { const x = xP(g.time_min), y = yP(g.percent_b); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+  ctx.strokeStyle = "#2563eb"; ctx.lineWidth = 2.4; ctx.stroke();
+  ctx.lineTo(xP(m.gradient[m.gradient.length - 1].time_min), padT + ph);
+  ctx.lineTo(xP(m.gradient[0].time_min), padT + ph); ctx.closePath();
+  ctx.fillStyle = "rgba(37,99,235,0.10)"; ctx.fill();
+  for (const g of m.gradient) {
+    ctx.fillStyle = "#2563eb"; ctx.beginPath(); ctx.arc(xP(g.time_min), yP(g.percent_b), 3.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#475569"; ctx.font = "10px ui-monospace, monospace"; ctx.textAlign = "center";
+    ctx.fillText(g.time_min.toFixed(0) + "m", xP(g.time_min), padT + ph + 14);
+  }
+}
+
+// === SIDEBAR & GLOBAL REFRESH ===
+function getActiveRun() { return state.runs.find((r) => r.run_id === state.activeRunId) || null; }
+
+function renderSidebar() {
+  document.getElementById("runCount").textContent = state.runs.length;
+  document.getElementById("sampleList").innerHTML = state.runs.map((r) => `
+    <div class="sample-item ${r.run_id === state.activeRunId ? "active" : ""}" onclick="selectRun('${r.run_id}')">
+      <button class="sample-del" onclick="event.stopPropagation();deleteRun('${r.run_id}')" title="Remove">✕</button>
+      <div class="sample-name">${r.metadata.sample_name}</div>
+      <div class="sample-meta">
+        ${r.uv ? `<span class="badge">UV ${r.uv.wavelength || 254}nm</span>` : ""}
+        ${r.ms ? `<span class="badge badge-teal">${r.metadata.ms_polarity === "Positive" ? "ESI+" : r.metadata.ms_polarity} (${r.ms.rt.length})</span>` : ""}
+        ${r.metadata.vial_location ? `<span>${r.metadata.vial_location}</span>` : ""}
+      </div>
+    </div>
+  `).join("");
+
+  const eicEl = document.getElementById("eicChips");
+  document.getElementById("eicEmptyHint").classList.toggle("hidden", state.eicTargets.length > 0);
+  eicEl.innerHTML = state.eicTargets.map((et) =>
+    `<span class="chip mono" style="border-color:${et.color}66;color:${et.color};">
+      <span style="width:7px;height:7px;border-radius:50%;background:${et.color};display:inline-block;"></span>
+      ${et.label}
+      <button class="chip-x" onclick="removeEIC('${et.id}')">✕</button>
+    </span>`
+  ).join("");
+}
+
+function renderBanner() {
+  const run = getActiveRun();
+  document.getElementById("runBanner").classList.toggle("hidden", !run || state.activeTab === "compare");
+  if (!run) return;
+  const m = run.metadata;
+  document.getElementById("bannerName").textContent = m.sample_name;
+  document.getElementById("bannerMethod").textContent = m.method_name || "";
+  document.getElementById("bannerSolvent").textContent = m.solvent_a ? `${m.solvent_a} / ${m.solvent_b} (${m.flow_ml_min} mL/min)` : "";
+  document.getElementById("bannerMeta").textContent = `${m.acquired_at || ""} · ${m.instrument || ""}`;
+}
+
+function refreshAll() {
+  renderSidebar();
+  renderBanner();
+  const bgBtn = document.getElementById("btnClearBg");
+  if (state.bgRange) {
+    bgBtn.textContent = `BG ${state.bgRange.start.toFixed(2)}–${state.bgRange.end.toFixed(2)}m ✕`;
+    bgBtn.classList.remove("hidden");
+  } else bgBtn.classList.add("hidden");
+
+  if (state.activeTab === "analyze") { renderPeaks(); renderChromatogram(); renderSpectrum(); }
+  else if (state.activeTab === "compare") renderCompareTab();
+  else if (state.activeTab === "method") renderMethodTab();
+  else if (state.activeTab === "compound" && state.isoResult) renderIsotopeCanvas();
+}
+
+// === ACTIONS ===
+window.selectRun = (id) => {
+  state.activeRunId = id;
+  state.zoomX = null; state.specZoomX = null; state.bgRange = null; state.manualRanges = [];
+  const run = getActiveRun();
+  if (run?.ms?.tic.length) {
+    let mx = 0; for (let i = 1; i < run.ms.tic.length; i++) if (run.ms.tic[i] > run.ms.tic[mx]) mx = i;
+    state.selectedRT = { start: run.ms.rt[mx] - state.msDelayMin, end: null };
+  } else state.selectedRT = null;
+  refreshAll();
+};
+window.deleteRun = (id) => {
+  state.runs = state.runs.filter((r) => r.run_id !== id);
+  state.compareIds = state.compareIds.filter((x) => x !== id);
+  if (state.activeRunId === id) {
+    if (state.runs.length) window.selectRun(state.runs[0].run_id);
+    else { state.activeRunId = null; refreshAll(); }
+  } else refreshAll();
+};
+window.jumpToPeak = (s, e) => { state.selectedRT = { start: s, end: e }; renderChromatogram(); renderSpectrum(); };
+window.addEIC = (mz, label, tol = 0.5) => {
+  if (!mz || Number.isNaN(mz)) return;
+  if (!state.eicTargets.some((et) => Math.abs(et.mz - mz) < 0.05)) {
+    state.eicTargets.push({
+      id: "eic_" + Date.now() + Math.random(),
+      mz: +Number(mz).toFixed(2),
+      label: label || `m/z ${Number(mz).toFixed(1)}`,
+      tolerance: tol,
+      color: EIC_COLORS[state.eicTargets.length % EIC_COLORS.length],
+    });
+  }
+  if (state.activeTab !== "analyze") switchTab("analyze");
+  else refreshAll();
+  toast(t("toastEicAdded")(Number(mz).toFixed(1)));
+};
+window.removeEIC = (id) => { state.eicTargets = state.eicTargets.filter((et) => et.id !== id); refreshAll(); };
+window.updateManualLabel = (idx, val) => { if (state.manualRanges[idx]) state.manualRanges[idx].label = val; renderPeaks(); };
+window.deleteManual = (idx) => { state.manualRanges.splice(idx, 1); refreshAll(); };
+window.toggleCompareRun = (id) => {
+  state.compareIds = state.compareIds.includes(id) ? state.compareIds.filter((x) => x !== id) : [...state.compareIds, id];
+  renderCompareTab();
+};
+window.deleteRp = (id) => { state.reactionPeaks = state.reactionPeaks.filter((x) => x.id !== id); renderCompareTab(); };
+
+function switchTab(tab) {
+  state.activeTab = tab;
+  document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+  ["analyze", "compound", "compare", "method"].forEach((x) => document.getElementById("tab-" + x).classList.toggle("hidden", x !== tab));
+  refreshAll();
+}
+
+function renderCompoundResults() {
+  const cr = state.compResult;
+  if (!cr) return;
+  document.getElementById("compResults").classList.remove("hidden");
+  document.getElementById("compResTitle").textContent = cr.name;
+  document.getElementById("compResProps").textContent =
+    `${cr.info.formula ? `${t("formulaPrefix")}: ${cr.info.formula} · ` : ""}Exact Mass: ${cr.info.exact.toFixed(4)} · Avg MW: ${cr.info.avg.toFixed(2)}`;
+  const hasHal = cr.info.counts && ((cr.info.counts.Br || 0) > 0 || (cr.info.counts.Cl || 0) > 0);
+  document.getElementById("compHalogenBadge").classList.toggle("hidden", !hasHal);
+
+  document.getElementById("adductTableBody").innerHTML = cr.adducts.map((a) => `
+    <tr style="background:${a.detected ? '#ecfdf566' : ''}">
+      <td><strong>${a.adduct}</strong></td>
+      <td class="mono">${a.mzEx.toFixed(2)}</td>
+      <td class="mono" style="color:#64748b;">${a.mzAv.toFixed(2)}</td>
+      <td style="white-space:nowrap;">${a.detected ? `<span class="badge badge-green">${t("detectedTxt")} (${a.pct.toFixed(1)}%)</span>` : `<span style="color:#94a3b8;font-size:11px;">${t("notDetectedTxt")}</span>`}</td>
+      <td class="mono" style="white-space:nowrap;">${a.bestRt !== null ? a.bestRt.toFixed(2) + "m" : "-"}</td>
+      <td class="mono">${Math.round(a.maxI).toLocaleString()}</td>
+      <td style="text-align:right;white-space:nowrap;">
+        <button class="btn btn-sm btn-rose" onclick="addEIC(${a.mzEx.toFixed(2)}, '${cr.name.replace(/'/g, "")} ${a.adduct}', ${cr.tol})">+ EIC</button>
+        ${cr.info.counts ? `<button class="btn btn-sm" onclick="triggerIso('${a.adduct}', ${a.bestRt ?? 'null'})">${t("btnIso")}</button>` : ""}
+      </td>
+    </tr>
+  `).join("");
+}
+
+function renderIsotopeUI() {
+  const badge = document.getElementById("isoSimBadge");
+  if (state.isoResult?.cosine !== null && state.isoResult?.cosine !== undefined) {
+    badge.textContent = `${t("isoSimilarity")} ${(state.isoResult.cosine * 100).toFixed(1)}%`;
+    badge.classList.remove("hidden");
+  } else badge.classList.add("hidden");
+  document.getElementById("isoChips").innerHTML = (state.isoResult?.theo || []).map((tp) =>
+    `<span class="chip mono"><strong>${tp.label}</strong>: ${tp.mz.toFixed(2)} (${tp.rel.toFixed(1)}%)</span>`
+  ).join("");
+  renderIsotopeCanvas();
+}
+
+function runCompoundAnalysis(customQuery, customName) {
+  const run = getActiveRun();
+  const q = (customQuery ?? document.getElementById("inCompQuery").value).trim();
+  const name = (customName ?? document.getElementById("inCompName").value).trim() || "Target";
+  const pol = document.getElementById("selCompPol").value;
+  const tol = Number(document.getElementById("inCompTol").value) || 0.5;
+  const errEl = document.getElementById("compErr");
+  errEl.classList.add("hidden");
+
+  try {
+    const info = resolveCompound(q);
+    const ticMax = run?.ms?.tic.length ? Math.max(...run.ms.tic) : 1;
+    const adducts = ADDUCTS.filter((a) => pol === "Both" || a[1] === pol).map(([adName, , mult, chg, dm]) => {
+      const mzEx = (mult * info.exact + dm) / chg, mzAv = (mult * info.avg + dm) / chg;
+      let maxI = 0, bestRt = null, pct = 0, detected = false;
+      if (run?.ms) {
+        const tr = extractEICJS(run.ms, mzEx, tol, state.msDelayMin, 0);
+        maxI = tr.maxI; bestRt = tr.maxRt; pct = maxI / ticMax * 100;
+        detected = maxI > 1000 && pct > 0.3;
+      }
+      return { adduct: adName, mzEx, mzAv, maxI, bestRt, pct, detected };
+    });
+    state.compResult = { name, query: q, info, adducts, tol };
+    renderCompoundResults();
+
+    const sel = document.getElementById("selIsoAdduct");
+    sel.innerHTML = adducts.map((a) => `<option value="${a.adduct}">${a.adduct} (${a.mzEx.toFixed(2)})</option>`).join("");
+    if (info.counts) {
+      const best = adducts.find((a) => a.detected) || adducts[0];
+      sel.value = best.adduct;
+      document.getElementById("inIsoRt").value = best.bestRt !== null ? best.bestRt.toFixed(3) : "";
+      window.triggerIso(best.adduct, best.bestRt);
+    } else {
+      state.isoResult = null;
+      renderIsotopeUI();
+    }
+  } catch (e) {
+    errEl.textContent = e.message;
+    errEl.classList.remove("hidden");
+  }
+}
+
+window.triggerIso = (adductName, rtVal) => {
+  if (!state.compResult?.info?.counts) return;
+  const run = getActiveRun();
+  document.getElementById("selIsoAdduct").value = adductName;
+  if (rtVal !== null && rtVal !== undefined) document.getElementById("inIsoRt").value = Number(rtVal).toFixed(3);
+  const rtNum = document.getElementById("inIsoRt").value.trim() ? Number(document.getElementById("inIsoRt").value) : null;
+  state.isoResult = simulateIsotopeJS(state.compResult.info, adductName, run?.ms, rtNum);
+  renderIsotopeUI();
+};
+
+// === CANVAS INTERACTIONS ===
+function initCanvasInteractions() {
+  const cCanvas = document.getElementById("chromCanvas"), cTip = document.getElementById("chromTip");
+  let dragging = false, startPx = 0, curPx = 0;
+
+  cCanvas.addEventListener("mousedown", (e) => {
+    if (!lastChromGeom) return;
+    const rect = cCanvas.getBoundingClientRect();
+    startPx = e.clientX - rect.left; curPx = startPx;
+    if (startPx >= lastChromGeom.padL && startPx <= lastChromGeom.padL + lastChromGeom.plotW) dragging = true;
+  });
+  window.addEventListener("mousemove", (e) => {
+    if (!lastChromGeom) return;
+    const rect = cCanvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+    if (dragging) { curPx = mx; renderChromatogram({ x0: startPx, x1: curPx }); return; }
+    if (mx >= lastChromGeom.padL && mx <= lastChromGeom.padL + lastChromGeom.plotW && my >= lastChromGeom.padT && my <= lastChromGeom.fullBot) {
+      const rt = lastChromGeom.pxToX(mx);
+      const lines = [`<strong>RT: ${rt.toFixed(3)} min</strong>`];
+      if (lastChromGeom.uvProc && lastChromGeom.run.uv) {
+        const uRt = lastChromGeom.run.uv.rt;
+        const idx = Math.min(uRt.length - 1, Math.max(0, Math.round((rt - uRt[0]) / Math.max(1e-6, uRt[uRt.length - 1] - uRt[0]) * (uRt.length - 1))));
+        lines.push(`UV: ${lastChromGeom.uvProc.y[idx].toFixed(2)} ${lastChromGeom.run.uv.units}`);
+      }
+      if (lastChromGeom.ticProc && lastChromGeom.msRt.length) {
+        let best = 0, bd = Infinity;
+        for (let i = 0; i < lastChromGeom.msRt.length; i++) { const d = Math.abs(lastChromGeom.msRt[i] - rt); if (d < bd) { bd = d; best = i; } }
+        lines.push(`TIC: ${Math.round(lastChromGeom.ticProc.y[best]).toLocaleString()}`);
+      }
+      cTip.innerHTML = lines.join("<br>"); cTip.style.display = "block";
+      cTip.style.left = Math.min(rect.width - 150, mx + 12) + "px";
+      cTip.style.top = Math.max(8, my - 24) + "px";
+    } else cTip.style.display = "none";
+  });
+  window.addEventListener("mouseup", () => {
+    if (!dragging || !lastChromGeom) return;
+    dragging = false;
+    if (Math.abs(curPx - startPx) < 5) {
+      state.selectedRT = { start: lastChromGeom.pxToX(startPx), end: null };
+      renderChromatogram(); renderSpectrum();
+    } else {
+      const a = Math.max(lastChromGeom.x0, Math.min(lastChromGeom.pxToX(startPx), lastChromGeom.pxToX(curPx)));
+      const b = Math.min(lastChromGeom.x1, Math.max(lastChromGeom.pxToX(startPx), lastChromGeom.pxToX(curPx)));
+      if (b - a > 0.01) {
+        if (state.dragTool === "zoom") { state.zoomX = [a, b]; renderChromatogram(); }
+        else if (state.dragTool === "spectrum") { state.selectedRT = { start: a, end: b }; renderChromatogram(); renderSpectrum(); }
+        else if (state.dragTool === "background") { state.bgRange = { start: a, end: b }; refreshAll(); toast(t("toastBgSet")(a.toFixed(2), b.toFixed(2))); }
+        else if (state.dragTool === "manual_peak") {
+          state.peakMode = "manual"; document.getElementById("btnPeakManual").click();
+          state.manualRanges.push({ id: "m_" + Date.now(), label: `Peak ${state.manualRanges.length + 1}`, rt_start: +a.toFixed(3), rt_end: +b.toFixed(3) });
+          refreshAll(); toast(t("toastManualAdd")(a.toFixed(2), b.toFixed(2)));
+        }
+      } else renderChromatogram();
+    }
+  });
+  cCanvas.addEventListener("dblclick", () => { state.zoomX = null; renderChromatogram(); });
+  cCanvas.addEventListener("mouseleave", () => { cTip.style.display = "none"; });
+
+  const sCanvas = document.getElementById("specCanvas"), sTip = document.getElementById("specTip");
+  let sDrag = false, sStart = 0, sCur = 0;
+  sCanvas.addEventListener("mousedown", (e) => {
+    if (!lastSpecGeom) return;
+    const rect = sCanvas.getBoundingClientRect();
+    sStart = e.clientX - rect.left; sCur = sStart; sDrag = true;
+  });
+  sCanvas.addEventListener("mousemove", (e) => {
+    if (!lastSpecGeom || !lastSpecData) return;
+    const rect = sCanvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+    if (sDrag) { sCur = mx; return; }
+    if (mx >= lastSpecGeom.padL && mx <= lastSpecGeom.padL + lastSpecGeom.plotW && my >= lastSpecGeom.padT && my <= lastSpecGeom.padT + lastSpecGeom.plotH) {
+      const m = lastSpecGeom.pxToX(mx);
+      let best = -1, bd = Infinity;
+      for (let i = 0; i < lastSpecData.mz.length; i++) { const d = Math.abs(lastSpecData.mz[i] - m); if (d < bd) { bd = d; best = i; } }
+      if (best >= 0 && bd < (lastSpecGeom.x1 - lastSpecGeom.x0) * 0.025) {
+        sTip.innerHTML = `<strong>m/z ${lastSpecData.mz[best].toFixed(1)}</strong><br>Rel: ${lastSpecData.rel[best].toFixed(1)}%<br>Int: ${Math.round(lastSpecData.intensity[best]).toLocaleString()}`;
+        sTip.style.display = "block";
+        sTip.style.left = Math.min(rect.width - 130, mx + 12) + "px";
+        sTip.style.top = Math.max(8, my - 24) + "px";
+      } else sTip.style.display = "none";
+    } else sTip.style.display = "none";
+  });
+  sCanvas.addEventListener("mouseup", () => {
+    if (!sDrag || !lastSpecGeom || !lastSpecData) return;
+    sDrag = false;
+    if (Math.abs(sCur - sStart) < 5) {
+      const m = lastSpecGeom.pxToX(sStart);
+      let best = -1, bd = Infinity;
+      for (let i = 0; i < lastSpecData.mz.length; i++) { const d = Math.abs(lastSpecData.mz[i] - m); if (d < bd) { bd = d; best = i; } }
+      if (best >= 0) {
+        state.clickedMz = lastSpecData.mz[best];
+        const btn = document.getElementById("btnClickedMzEic");
+        btn.textContent = `+ m/z ${state.clickedMz.toFixed(1)} EIC`;
+        btn.classList.remove("hidden");
+      }
+    } else {
+      const a = Math.min(lastSpecGeom.pxToX(sStart), lastSpecGeom.pxToX(sCur));
+      const b = Math.max(lastSpecGeom.pxToX(sStart), lastSpecGeom.pxToX(sCur));
+      if (b - a > 5) { state.specZoomX = [a, b]; renderSpectrum(); }
+    }
+  });
+  sCanvas.addEventListener("dblclick", () => { state.specZoomX = null; renderSpectrum(); });
+  sCanvas.addEventListener("mouseleave", () => { sTip.style.display = "none"; });
+
+  // Window drag-and-drop for .zip files
+  const overlay = document.getElementById("dropOverlay");
+  let dragDepth = 0;
+  window.addEventListener("dragenter", (e) => { e.preventDefault(); dragDepth++; overlay.classList.remove("hidden"); });
+  window.addEventListener("dragover", (e) => { e.preventDefault(); });
+  window.addEventListener("dragleave", () => { dragDepth--; if (dragDepth <= 0) { dragDepth = 0; overlay.classList.add("hidden"); } });
+  window.addEventListener("drop", (e) => {
+    e.preventDefault(); dragDepth = 0; overlay.classList.add("hidden");
+    if (e.dataTransfer?.files?.length) handleUploadFiles(e.dataTransfer.files);
+  });
+}
+
+// === EXPORTS ===
+function exportCSV() {
+  const run = getActiveRun(); if (!run) return;
+  const rows = [["Sample", "Peak #", "Label", "RT (min)", "RT Start", "RT End", "Height", "Area", "Area %", "Base Peak m/z"]];
+  lastPeaks.forEach((p) => rows.push([run.metadata.sample_name, p.peak_no, p.label, p.rt, p.rt_start, p.rt_end, p.height, p.area, p.area_pct, p.base_peak_mz ?? ""]));
+  const csv = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+  downloadBlob(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }), `${run.metadata.sample_name}_peaks.csv`);
+  toast(t("toastCsv"));
+}
+function exportReportHTML() {
+  const run = getActiveRun(); if (!run) return;
+  const imgUrl = document.getElementById("chromCanvas").toDataURL("image/png");
+  const specUrl = document.getElementById("specCanvas").toDataURL("image/png");
+  const m = run.metadata;
+  const html = `<!DOCTYPE html><html lang="${state.lang}"><head><meta charset="utf-8"><title>LC-MS Report — ${m.sample_name}</title>
+  <style>body{font-family:-apple-system,sans-serif;max-width:920px;margin:24px auto;color:#0f172a}table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid #e2e8f0;padding:6px 10px;text-align:left}th{background:#f1f5f9}img{max-width:100%;border:1px solid #e2e8f0;border-radius:8px;margin:8px 0}</style></head>
+  <body><h1>LC-MS Analytical Report: ${m.sample_name}</h1>
+  <p style="color:#64748b">Instrument: ${m.instrument} | Method: ${m.method_name} | Acquired: ${m.acquired_at} | Solvents: ${m.solvent_a} / ${m.solvent_b} (${m.flow_ml_min} mL/min)</p>
+  <h2>Chromatogram</h2><img src="${imgUrl}" />
+  <h2>Mass Spectrum</h2><img src="${specUrl}" />
+  <h2>Peak Table (Area %)</h2><table><thead><tr><th>#</th><th>Label</th><th>RT (min)</th><th>Range</th><th>Area</th><th>Area %</th><th>Base m/z</th></tr></thead>
+  <tbody>${lastPeaks.map((p) => `<tr><td>${p.peak_no}</td><td>${p.label}</td><td>${p.rt.toFixed(3)}</td><td>${p.rt_start.toFixed(2)}–${p.rt_end.toFixed(2)}</td><td>${p.area.toFixed(2)}</td><td><strong>${p.area_pct.toFixed(2)}%</strong></td><td>${p.base_peak_mz ?? "-"}</td></tr>`).join("")}</tbody></table></body></html>`;
+  downloadBlob(new Blob([html], { type: "text/html;charset=utf-8" }), `${m.sample_name}_report.html`);
+  toast(t("toastHtml"));
+}
+function downloadBlob(blob, name) {
+  const url = URL.createObjectURL(blob), a = document.createElement("a");
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+}
+
+// === FILE UPLOADS ===
+async function handleUploadFiles(fileList) {
+  if (!fileList?.length) return;
+  try {
+    const fileMap = {};
+    for (const f of Array.from(fileList)) {
+      if (f.name.toLowerCase().endsWith(".zip")) {
+        Object.assign(fileMap, await readZipEntries(await f.arrayBuffer()));
+      } else {
+        const rel = (f.webkitRelativePath || f.name).replace(/\\/g, "/"), low = rel.toLowerCase();
+        if (low.endsWith(".ch") || low.endsWith(".ms") || low.endsWith("acq.txt") || low.endsWith("sample.xml") || low.endsWith("msparms.txt") || low.endsWith("run.log")) {
+          fileMap[rel] = await f.arrayBuffer();
+        }
+      }
+    }
+    const newRuns = buildRunsFromFileMap(fileMap);
+    if (!newRuns.length) throw new Error(t("errNoValidD"));
+    state.runs.push(...newRuns);
+    newRuns.forEach((r) => state.compareIds.push(r.run_id));
+    window.selectRun(newRuns[0].run_id);
+    toast(t("toastUploaded")(newRuns.length));
+  } catch (err) { toast(err.message || "Parse error", true); }
+}
+
+// === BOOTSTRAP ===
+async function boot() {
+  document.getElementById("btnLangKo").onclick = () => applyLanguage("ko");
+  document.getElementById("btnLangEn").onclick = () => applyLanguage("en");
+  document.querySelectorAll(".tab-btn").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+
+  document.getElementById("btnUploadZip").onclick = () => document.getElementById("zipInput").click();
+  document.getElementById("btnUploadFolder").onclick = () => document.getElementById("folderInput").click();
+  document.getElementById("zipInput").onchange = (e) => { handleUploadFiles(e.target.files); e.target.value = ""; };
+  document.getElementById("folderInput").onchange = (e) => { handleUploadFiles(e.target.files); e.target.value = ""; };
+  document.getElementById("btnExportCsv").onclick = exportCSV;
+  document.getElementById("btnExportHtml").onclick = exportReportHTML;
+
+  document.getElementById("chkUV").onchange = (e) => { state.showUV = e.target.checked; renderChromatogram(); };
+  document.getElementById("chkTIC").onchange = (e) => { state.showTIC = e.target.checked; renderChromatogram(); };
+  document.getElementById("chkBPC").onchange = (e) => { state.showBPC = e.target.checked; renderChromatogram(); };
+  document.getElementById("chkBL").onchange = (e) => { state.showBL = e.target.checked; renderChromatogram(); };
+  document.getElementById("chkBaselineCorrect").onchange = (e) => { state.baselineCorrect = e.target.checked; refreshAll(); };
+  document.getElementById("rngDelay").oninput = (e) => {
+    state.msDelayMin = +e.target.value;
+    document.getElementById("lblDelay").textContent = (state.msDelayMin >= 0 ? "+" : "") + state.msDelayMin.toFixed(2) + " min";
+    refreshAll();
+  };
+  document.getElementById("rngSmooth").oninput = (e) => {
+    state.smoothWindow = +e.target.value;
+    document.getElementById("lblSmooth").textContent = state.smoothWindow === 0 ? "Off" : `${state.smoothWindow} pts`;
+    refreshAll();
+  };
+
+  const doAddEic = () => {
+    const v = parseFloat(document.getElementById("inEicMz").value), tol = parseFloat(document.getElementById("inEicTol").value) || 0.5;
+    if (!Number.isNaN(v) && v > 0) { window.addEIC(v, `m/z ${v.toFixed(1)}`, tol); document.getElementById("inEicMz").value = ""; }
+  };
+  document.getElementById("btnAddEic").onclick = doAddEic;
+  document.getElementById("inEicMz").onkeydown = (e) => { if (e.key === "Enter") doAddEic(); };
+
+  document.querySelectorAll(".drag-btn").forEach((b) => {
+    b.onclick = () => {
+      state.dragTool = b.dataset.tool;
+      document.querySelectorAll(".drag-btn").forEach((x) => {
+        x.className = "btn btn-sm drag-btn" + (x === b ? (state.dragTool === "zoom" ? " btn-dark" : state.dragTool === "spectrum" ? " btn-teal" : state.dragTool === "background" ? " btn-amber" : " btn-primary") : "");
+      });
+    };
+  });
+  document.getElementById("btnResetZoom").onclick = () => { state.zoomX = null; renderChromatogram(); };
+  document.getElementById("btnClearBg").onclick = () => { state.bgRange = null; refreshAll(); };
+  document.getElementById("btnSaveChromPng").onclick = () => {
+    const a = document.createElement("a");
+    a.href = document.getElementById("chromCanvas").toDataURL("image/png");
+    a.download = `${getActiveRun()?.metadata.sample_name || "lcms"}_chromatogram.png`;
+    a.click();
+  };
+
+  document.getElementById("btnSpecRel").onclick = () => { state.specRel = true; document.getElementById("btnSpecRel").className = "btn btn-sm btn-dark"; document.getElementById("btnSpecAbs").className = "btn btn-sm"; renderSpectrum(); };
+  document.getElementById("btnSpecAbs").onclick = () => { state.specRel = false; document.getElementById("btnSpecAbs").className = "btn btn-sm btn-dark"; document.getElementById("btnSpecRel").className = "btn btn-sm"; renderSpectrum(); };
+  document.getElementById("btnResetSpecZoom").onclick = () => { state.specZoomX = null; renderSpectrum(); };
+  document.getElementById("btnClickedMzEic").onclick = () => { if (state.clickedMz) window.addEIC(state.clickedMz, `m/z ${state.clickedMz.toFixed(1)}`); };
+
+  document.getElementById("btnPeakAuto").onclick = () => {
+    state.peakMode = "auto";
+    document.getElementById("btnPeakAuto").className = "btn btn-sm btn-primary"; document.getElementById("btnPeakManual").className = "btn btn-sm";
+    document.getElementById("autoPeakBar").classList.remove("hidden"); document.getElementById("manualPeakBar").classList.add("hidden");
+    refreshAll();
+  };
+  document.getElementById("btnPeakManual").onclick = () => {
+    state.peakMode = "manual";
+    document.getElementById("btnPeakManual").className = "btn btn-sm btn-primary"; document.getElementById("btnPeakAuto").className = "btn btn-sm";
+    document.getElementById("autoPeakBar").classList.add("hidden"); document.getElementById("manualPeakBar").classList.remove("hidden");
+    refreshAll();
+  };
+  document.getElementById("btnEnableManualDrag").onclick = () => document.querySelector('[data-tool="manual_peak"]').click();
+  document.getElementById("btnClearManual").onclick = () => { state.manualRanges = []; refreshAll(); };
+  document.getElementById("rngProm").oninput = (e) => { state.prominencePct = +e.target.value; document.getElementById("lblProm").textContent = state.prominencePct.toFixed(1) + "%"; refreshAll(); };
+  document.getElementById("inRtMin").onchange = (e) => { state.rtMin = +e.target.value || 0; refreshAll(); };
+
+  document.getElementById("btnCompAnalyze").onclick = () => runCompoundAnalysis();
+  document.getElementById("inCompQuery").onkeydown = (e) => { if (e.key === "Enter") runCompoundAnalysis(); };
+  document.getElementById("btnRunIso").onclick = () => window.triggerIso(document.getElementById("selIsoAdduct").value, null);
+
+  document.querySelectorAll(".cmp-sig-btn").forEach((b) => {
+    b.onclick = () => {
+      state.cmpSig = b.dataset.sig;
+      document.querySelectorAll(".cmp-sig-btn").forEach((x) => x.className = "btn btn-sm cmp-sig-btn" + (x === b ? " btn-primary" : ""));
+      document.getElementById("cmpEicInputs").classList.toggle("hidden", state.cmpSig !== "EIC");
+      renderCompareTab();
+    };
+  });
+  document.getElementById("inCmpMz").value = state.cmpMz;
+  document.getElementById("inCmpMz").onchange = (e) => { state.cmpMz = +e.target.value || 198.98; renderCompareTab(); };
+  document.getElementById("inCmpTol").onchange = (e) => { state.cmpTol = +e.target.value || 0.5; renderCompareTab(); };
+  document.getElementById("btnCmpOverlay").onclick = () => { state.cmpMode = "overlay"; document.getElementById("btnCmpOverlay").className = "btn btn-sm btn-dark"; document.getElementById("btnCmpStacked").className = "btn btn-sm"; renderCompareTab(); };
+  document.getElementById("btnCmpStacked").onclick = () => { state.cmpMode = "stacked"; document.getElementById("btnCmpStacked").className = "btn btn-sm btn-dark"; document.getElementById("btnCmpOverlay").className = "btn btn-sm"; renderCompareTab(); };
+  document.getElementById("chkCmpNorm").onchange = (e) => { state.cmpNorm = e.target.checked; renderCompareTab(); };
+  document.getElementById("chkCmpBL").onchange = (e) => { state.cmpBL = e.target.checked; renderCompareTab(); };
+  document.getElementById("btnAddRp").onclick = () => {
+    const s = parseFloat(document.getElementById("inRpStart").value), e = parseFloat(document.getElementById("inRpEnd").value);
+    if (Number.isNaN(s) || Number.isNaN(e) || Math.abs(e - s) < 0.01) return;
+    const lbl = document.getElementById("inRpLabel").value.trim() || `Peak ${state.reactionPeaks.length + 1}`;
+    state.reactionPeaks.push({ id: "rp_" + Date.now(), label: lbl, rt_start: Math.min(s, e), rt_end: Math.max(s, e) });
+    document.getElementById("inRpLabel").value = ""; document.getElementById("inRpStart").value = ""; document.getElementById("inRpEnd").value = "";
+    renderCompareTab();
+  };
+  document.getElementById("btnToggleAcq").onclick = () => document.getElementById("rawAcqPre").classList.toggle("hidden");
+
+  if (BUILD_PRESETS[0]) {
+    document.getElementById("inCompName").value = BUILD_PRESETS[0].name;
+    document.getElementById("inCompQuery").value = BUILD_PRESETS[0].query;
+  }
+
+  initCanvasInteractions();
+  window.addEventListener("resize", () => refreshAll());
+  applyLanguage(state.lang);
+
+  if (PRELOADED_DATA_B64 && !PRELOADED_DATA_B64.startsWith("__")) {
+    const pre = await gunzipBase64(PRELOADED_DATA_B64);
+    state.runs = pre;
+    state.compareIds = pre.map((r) => r.run_id);
+    if (pre.length) window.selectRun(pre[0].run_id);
+  }
+}
+
+boot();
+</script>
+</body>
+</html>
