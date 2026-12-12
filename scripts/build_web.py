@@ -310,6 +310,10 @@ def main() -> None:
         {"id": "rp3", "label": "Byproduct", "rt_start": 9.35, "rt_end": 9.85},
     ]
     render_html(demo_runs, demo_presets, demo_rp, args.out)
+    if args.out == PUBLIC_OUT:
+        root_index = PROJECT_ROOT / "index.html"
+        root_index.write_text(PUBLIC_OUT.read_text(encoding="utf-8"), encoding="utf-8")
+        print(f"Synced {root_index}")
 
 
 if __name__ == "__main__":

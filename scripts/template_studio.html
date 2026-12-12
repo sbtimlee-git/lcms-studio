@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Cpath d='M4 22h5l3-12 4 14 4-8 3 6h5' fill='none' stroke='%23fff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
-<title>LCMS Studio — Agilent .D Analytical Workbench</title>
+<title>LCMS Studio</title>
 <style>
   :root {
     --bg: #f8fafc;
@@ -32,7 +32,7 @@
   .num { font-variant-numeric: tabular-nums; }
 
   header {
-    position: sticky; top: 0; z-index: 30;
+    position: sticky; top: 0; z-index: 40;
     background: var(--surface); border-bottom: 1px solid var(--border);
     padding: 8px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
   }
@@ -42,7 +42,7 @@
     background: linear-gradient(135deg, #2563eb, #0d9488);
     display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 800; font-size: 13px;
   }
-  .brand-title { font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 6px; }
+  .brand-title { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 6px; letter-spacing: -0.01em; }
   .badge {
     font-size: 10px; font-weight: 600; padding: 2px 6px; border-radius: 5px;
     background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; white-space: nowrap;
@@ -50,7 +50,6 @@
   .badge-teal { background: #f0fdfa; color: #0f766e; border-color: #99f6e4; }
   .badge-amber { background: #fffbeb; color: #b45309; border-color: #fde68a; }
   .badge-green { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
-  .brand-sub { font-size: 11px; color: var(--muted); }
 
   .tabs { display: flex; gap: 4px; background: #f1f5f9; padding: 3px; border-radius: 8px; flex-wrap: wrap; }
   .tab-btn {
@@ -84,6 +83,24 @@
   .btn-rose { background: var(--rose); color: #fff; border-color: var(--rose); }
   .btn-dark { background: #1e293b; color: #fff; border-color: #1e293b; }
   .btn-sm { padding: 4px 8px; font-size: 11px; border-radius: 5px; }
+  .btn-toggle-on { background: #eff6ff; color: #1d4ed8; border-color: #93c5fd; }
+
+  /* Dropdown menus */
+  .dropdown { position: relative; display: inline-block; }
+  .dropdown-menu {
+    position: absolute; top: calc(100% + 5px); right: 0; min-width: 185px;
+    background: #fff; border: 1px solid var(--border); border-radius: 8px;
+    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12); padding: 4px; z-index: 60;
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .dropdown-item {
+    border: none; background: transparent; text-align: left; width: 100%;
+    padding: 7px 10px; border-radius: 6px; font-size: 12px; font-weight: 500;
+    color: #1e293b; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    white-space: nowrap;
+  }
+  .dropdown-item:hover { background: #f1f5f9; color: var(--blue); }
+  .dropdown-sub { font-size: 10px; color: var(--muted); font-family: ui-monospace, monospace; }
 
   .layout { display: flex; min-height: calc(100vh - 54px); max-width: 1680px; margin: 0 auto; }
   aside {
@@ -106,6 +123,10 @@
   }
   .card-head {
     padding: 8px 12px; background: #f8fafc; border-bottom: 1px solid var(--border);
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .card-subbar {
+    padding: 6px 12px; background: #ffffff; border-bottom: 1px solid #f1f5f9;
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
   }
   .card-title { font-size: 12px; font-weight: 700; color: #1e293b; display: flex; align-items: center; gap: 6px; }
@@ -148,7 +169,7 @@
   .chip-x { border: none; background: none; cursor: pointer; color: inherit; font-weight: 700; padding: 0 2px; }
 
   .canvas-wrap { position: relative; width: 100%; user-select: none; }
-  canvas { display: block; width: 100%; height: 100%; }
+  canvas { display: block; width: 100%; height: 100%; cursor: crosshair; }
   .tooltip {
     position: absolute; pointer-events: none; z-index: 15; display: none;
     background: rgba(15, 23, 42, 0.92); color: #fff; padding: 6px 9px; border-radius: 6px;
@@ -188,7 +209,7 @@
   }
   .hidden { display: none !important; }
   .toast {
-    position: fixed; bottom: 16px; right: 16px; z-index: 60; background: #0f172a; color: #fff;
+    position: fixed; bottom: 16px; right: 16px; z-index: 70; background: #0f172a; color: #fff;
     padding: 9px 14px; border-radius: 8px; font-size: 12px; font-weight: 500; box-shadow: 0 8px 20px rgba(0,0,0,0.2);
   }
   .toast.err { background: #be123c; }
@@ -227,10 +248,44 @@
     </div>
     <input type="file" id="zipInput" accept=".zip" multiple class="hidden" />
     <input type="file" id="folderInput" webkitdirectory multiple class="hidden" />
-    <button class="btn btn-primary" id="btnUploadZip" data-i18n="btnUploadZip"></button>
-    <button class="btn" id="btnUploadFolder" data-i18n="btnUploadFolder"></button>
-    <button class="btn" id="btnExportCsv">CSV</button>
-    <button class="btn" id="btnExportHtml" data-i18n="btnReport"></button>
+
+    <!-- Unified Upload Dropdown -->
+    <div class="dropdown" id="uploadDropdown">
+      <button class="btn btn-primary" id="btnUploadMenu" type="button">
+        <span data-i18n="btnUpload"></span> <span style="font-size:10px;opacity:0.85;">▾</span>
+      </button>
+      <div class="dropdown-menu hidden" id="uploadMenuList">
+        <button class="dropdown-item" id="btnUploadZip" type="button">
+          <span data-i18n="menuUploadZip"></span>
+          <span class="dropdown-sub">.zip</span>
+        </button>
+        <button class="dropdown-item" id="btnUploadFolder" type="button">
+          <span data-i18n="menuUploadFolder"></span>
+          <span class="dropdown-sub">.D/</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Unified Export Dropdown -->
+    <div class="dropdown" id="exportDropdown">
+      <button class="btn" id="btnExportMenu" type="button">
+        <span data-i18n="btnExport"></span> <span style="font-size:10px;opacity:0.7;">▾</span>
+      </button>
+      <div class="dropdown-menu hidden" id="exportMenuList">
+        <button class="dropdown-item" id="btnExportCsv" type="button">
+          <span data-i18n="menuExportCsv"></span>
+          <span class="dropdown-sub">.csv</span>
+        </button>
+        <button class="dropdown-item" id="btnExportHtml" type="button">
+          <span data-i18n="menuExportHtml"></span>
+          <span class="dropdown-sub">.html</span>
+        </button>
+        <button class="dropdown-item" id="btnExportPng" type="button">
+          <span data-i18n="menuExportPng"></span>
+          <span class="dropdown-sub">.png</span>
+        </button>
+      </div>
+    </div>
   </div>
 </header>
 
@@ -307,12 +362,21 @@
             <button class="btn btn-sm drag-btn" data-tool="background" data-i18n="toolBackground"></button>
             <button class="btn btn-sm drag-btn" data-tool="manual_peak" data-i18n="toolManualPeak"></button>
             <button class="btn btn-sm" id="btnResetZoom" data-i18n="btnResetZoom"></button>
-            <button class="btn btn-sm" id="btnSaveChromPng">PNG</button>
           </div>
           <div style="display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted);">
             <span data-i18n="chromHint"></span>
             <button class="btn btn-sm hidden" id="btnClearBg" style="background:#fef3c7;color:#92400e;border-color:#fcd34d;"></button>
           </div>
+        </div>
+        <!-- Peak Overlay Display Toggles -->
+        <div class="card-subbar">
+          <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+            <span style="font-size:11px;font-weight:700;color:var(--muted);margin-right:2px;" data-i18n="lblPeakOverlay"></span>
+            <button class="btn btn-sm btn-toggle-on" id="btnTogglePeakShade" type="button" data-i18n="togglePeakShade"></button>
+            <button class="btn btn-sm btn-toggle-on" id="btnTogglePeakRt" type="button" data-i18n="togglePeakRt"></button>
+            <button class="btn btn-sm btn-toggle-on" id="btnTogglePeakPct" type="button" data-i18n="togglePeakPct"></button>
+          </div>
+          <div style="font-size:11px;color:#94a3b8;" data-i18n="zoomHint"></div>
         </div>
         <div class="canvas-wrap" id="chromWrap" style="height:370px;">
           <canvas id="chromCanvas"></canvas>
@@ -361,7 +425,7 @@
             <label style="display:flex;align-items:center;gap:4px;">
               <span data-i18n="lblStartRt"></span>
               <input type="number" id="inRtMin" value="0.5" step="0.5" min="0" max="20" style="width:52px;padding:2px 5px;" class="mono" />
-              <span>min</span>
+              <span>min.</span>
             </label>
           </div>
           <div id="manualPeakBar" class="hidden" style="padding:7px 12px;border-bottom:1px solid #f1f5f9;background:#eff6ff;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#1e40af;">
@@ -377,7 +441,7 @@
                 <tr>
                   <th>#</th>
                   <th data-i18n="colPeak"></th>
-                  <th>RT (min)</th>
+                  <th>RT (min.)</th>
                   <th>Area %</th>
                   <th>Base m/z</th>
                   <th id="thManualDel" class="hidden"></th>
@@ -538,7 +602,7 @@
           <div class="card-head"><div class="card-title" data-i18n="titleGradTable"></div></div>
           <div class="tbl-wrap">
             <table>
-              <thead><tr><th>Time (min)</th><th>A (%)</th><th>B (%)</th><th>Flow (mL/min)</th></tr></thead>
+              <thead><tr><th>Time (min.)</th><th>A (%)</th><th>B (%)</th><th>Flow (mL/min)</th></tr></thead>
               <tbody id="gradTableBody" class="num"></tbody>
             </table>
           </div>
@@ -566,17 +630,20 @@ const DEFAULT_REACTION_PEAKS = __DEFAULT_REACTION_PEAKS__;
 // === FULL KR / EN DICTIONARY ===
 const I18N = {
   ko: {
-    brandSub: "UV · TIC · BPC · EIC · Adduct · 동위원소 · 반응 모니터링",
     tabAnalyze: "단일 분석 (UV·MS)",
     tabCompound: "타겟 · Adduct · 동위원소",
     tabCompare: "반응 모니터링 · 비교",
     tabMethod: "메서드 · 조건",
-    btnUploadZip: "ZIP 업로드",
-    btnUploadFolder: ".D 폴더",
-    btnReport: "리포트",
+    btnUpload: "업로드",
+    menuUploadZip: "ZIP 파일 업로드",
+    menuUploadFolder: ".D 폴더 업로드",
+    btnExport: "내보내기",
+    menuExportCsv: "피크 테이블 (CSV)",
+    menuExportHtml: "분석 리포트 (HTML)",
+    menuExportPng: "크로마토그램 이미지 (PNG)",
     dropTitle: "Agilent .zip 또는 .D 파일을 여기에 놓으세요",
     dropSub: "모든 데이터는 외부 전송 없이 브라우저 안에서 직접 파싱됩니다.",
-    secSequence: "샘플 시퀀스",
+    secSequence: "Runs",
     secProcessing: "신호 · 전처리 설정",
     lblBaselineLine: "Baseline선",
     lblBaselineCorrect: "Baseline 보정",
@@ -586,17 +653,22 @@ const I18N = {
     phEicMz: "m/z (예: 198.98)",
     eicEmptyHint: "스펙트럼 이온이나 Adduct를 클릭하면 EIC가 추가됩니다.",
     privacyNote: "🔒 100% 브라우저 로컬 처리 — 업로드한 LC-MS 데이터는 어떤 서버로도 전송되지 않습니다.",
-    lblDragTool: "드래그 동작:",
-    toolZoom: "줌 (Zoom)",
-    toolSpectrum: "MS 구간 평균",
+    lblDragTool: "동작 모드:",
+    toolZoom: "줌 (XY)",
+    toolSpectrum: "MS 구간 선택",
     toolBackground: "배경 차감 (BG)",
     toolManualPeak: "수동 적분 추가",
     btnResetZoom: "전체 보기",
-    chromHint: "클릭: 단일 RT 스펙트럼 · 더블클릭: 줌 초기화",
+    chromHint: "MS 구간 선택 모드에서 클릭/드래그 → 스펙트럼 · 더블클릭: 줌 초기화",
+    lblPeakOverlay: "피크 표기:",
+    togglePeakShade: "피크 영역",
+    togglePeakRt: "시간 (min.)",
+    togglePeakPct: "% 표기",
+    zoomHint: "줌 모드: 직사각형 드래그로 XY 영역 확대",
     titleSpectrum: "Mass Spectrum",
     btnFullMz: "전체 m/z",
     topIonsPrefix: "주요 이온 (클릭→EIC):",
-    specEmpty: "상단 크로마토그램에서 원하는 RT를 클릭하거나 구간을 드래그하세요.",
+    specEmpty: "'MS 구간 선택' 모드에서 크로마토그램을 클릭하거나 드래그하세요.",
     specNoData: "해당 구간에 MS 신호가 없습니다.",
     titlePeaks: "피크 적분 · UV 순도 (Area %)",
     btnAutoPeak: "자동 검출",
@@ -659,10 +731,11 @@ const I18N = {
     noGrad: "그래디언트 정보 없음",
     noAcq: "(acq.txt 없음)",
     toastEicAdded: (mz) => `EIC 추가됨: m/z ${mz}`,
-    toastBgSet: (a, b) => `배경 차감 구간 설정 (${a}–${b} min)`,
-    toastManualAdd: (a, b) => `수동 적분 추가 (${a}–${b} min)`,
+    toastBgSet: (a, b) => `배경 차감 구간 설정 (${a}–${b} min.)`,
+    toastManualAdd: (a, b) => `수동 적분 추가 (${a}–${b} min.)`,
     toastCsv: "CSV 파일을 저장했습니다.",
     toastHtml: "HTML 리포트를 저장했습니다.",
+    toastPng: "PNG 이미지를 저장했습니다.",
     toastUploaded: (n) => `${n}개의 Agilent .D 샘플을 브라우저에서 직접 파싱했습니다!`,
     errNoValidD: "업로드된 파일에서 유효한 Agilent .D 폴더(.ch / .MS)를 찾지 못했습니다.",
     errInvalidZip: "유효한 ZIP 아카이브가 아닙니다.",
@@ -674,17 +747,20 @@ const I18N = {
     bgSubtracted: "BG 차감",
   },
   en: {
-    brandSub: "UV · TIC · BPC · EIC · Adducts · Isotopes · Reaction Monitoring",
     tabAnalyze: "Single Run (UV·MS)",
     tabCompound: "Target · Adduct · Isotope",
     tabCompare: "Reaction & Compare",
     tabMethod: "Method & Info",
-    btnUploadZip: "Upload ZIP",
-    btnUploadFolder: ".D Folder",
-    btnReport: "Report",
+    btnUpload: "Upload",
+    menuUploadZip: "Upload ZIP Archive",
+    menuUploadFolder: "Upload .D Folder",
+    btnExport: "Export",
+    menuExportCsv: "Peak Table (CSV)",
+    menuExportHtml: "Analytical Report (HTML)",
+    menuExportPng: "Chromatogram Image (PNG)",
     dropTitle: "Drop Agilent .zip or .D files here",
     dropSub: "All parsing and analysis runs 100% locally in your browser — zero server uploads.",
-    secSequence: "Sample Sequence",
+    secSequence: "Runs",
     secProcessing: "Signal & Processing",
     lblBaselineLine: "Baseline",
     lblBaselineCorrect: "Baseline Correction",
@@ -694,24 +770,29 @@ const I18N = {
     phEicMz: "m/z (e.g. 198.98)",
     eicEmptyHint: "Click any spectrum ion or target adduct to add an EIC trace.",
     privacyNote: "🔒 100% Local in Browser — Your LC-MS data never leaves your computer.",
-    lblDragTool: "Drag Tool:",
-    toolZoom: "Zoom",
-    toolSpectrum: "Average MS",
+    lblDragTool: "Tool:",
+    toolZoom: "Zoom (XY)",
+    toolSpectrum: "Select MS",
     toolBackground: "Subtract BG",
     toolManualPeak: "Add Manual Peak",
     btnResetZoom: "Reset Zoom",
-    chromHint: "Click: single RT spectrum · Double-click: reset zoom",
+    chromHint: "Use 'Select MS' to click/drag spectrum · Double-click: reset zoom",
+    lblPeakOverlay: "Peak Display:",
+    togglePeakShade: "Peak Area",
+    togglePeakRt: "RT (min.)",
+    togglePeakPct: "% Label",
+    zoomHint: "Zoom mode: drag a rectangle to zoom XY",
     titleSpectrum: "Mass Spectrum",
     btnFullMz: "Full m/z",
     topIonsPrefix: "Top Ions (click → EIC):",
-    specEmpty: "Click any retention time or drag across a peak above to view MS spectrum.",
+    specEmpty: "Switch to 'Select MS' mode and click or drag across a peak above.",
     specNoData: "No MS signal in the selected region.",
     titlePeaks: "Peak Integration · UV Purity (Area %)",
     btnAutoPeak: "Auto Detect",
     btnManualPeak: "Manual",
     lblProminence: "Prominence:",
     lblStartRt: "Start RT:",
-    manualHint: "Switch to 'Add Manual Peak' drag mode and drag across peaks above.",
+    manualHint: "Switch to 'Add Manual Peak' mode and drag across peaks above.",
     btnEnableDrag: "Enable Drag",
     btnClear: "Clear",
     colPeak: "Peak",
@@ -744,34 +825,35 @@ const I18N = {
     btnOverlay: "Overlay",
     btnStacked: "Stacked",
     lblNormalize: "Normalize (0–100%)",
-    lblCompareSamples: "Samples:",
+    lblCompareSamples: "Runs:",
     titleReaction: "Reaction Monitoring · Conversion (Area % Comparison)",
-    subReaction: "Define RT windows for SM, Product, or Byproducts to compare Area % across injections.",
+    subReaction: "Define RT windows for SM, Product, or Byproducts to compare Area % across runs.",
     phRpLabel: "Label (e.g. Product)",
     phRpStart: "Start RT",
     phRpEnd: "End RT",
     btnAddRange: "+ Add Window",
-    colSample: "Sample Name",
+    colSample: "Run Name",
     colAcquired: "Acquired At",
     colTotalArea: "Total Area",
     titleGradChart: "LC Solvent Gradient Profile (%B vs Time)",
     titleGradTable: "Gradient Timetable",
     titleRawAcq: "Raw acq.txt",
     btnToggleAcq: "Expand / Collapse",
-    mCard1: "Sample & Instrument",
+    mCard1: "Run & Instrument",
     mCard2: "LC Pump · Column · VWD",
     mCard3: "MSD (Mass Spectrometer)",
-    mSample: "Sample", mInstr: "Instrument", mMethod: "Method", mAcq: "Acquired", mVial: "Vial",
+    mSample: "Run", mInstr: "Instrument", mMethod: "Method", mAcq: "Acquired", mVial: "Vial",
     mFlowTime: "Flow / Run", mInjTemp: "Inj / Temp", mSolvA: "Solvent A", mSolvB: "Solvent B",
     mIon: "Ionization", mScan: "Scan Range",
     noGrad: "No gradient timetable recorded",
     noAcq: "(No acq.txt)",
     toastEicAdded: (mz) => `Added EIC: m/z ${mz}`,
-    toastBgSet: (a, b) => `Background window set (${a}–${b} min)`,
-    toastManualAdd: (a, b) => `Manual peak added (${a}–${b} min)`,
+    toastBgSet: (a, b) => `Background window set (${a}–${b} min.)`,
+    toastManualAdd: (a, b) => `Manual peak added (${a}–${b} min.)`,
     toastCsv: "Exported peak table CSV.",
     toastHtml: "Exported HTML analytical report.",
-    toastUploaded: (n) => `Parsed ${n} Agilent .D sample(s) locally in browser!`,
+    toastPng: "Saved chromatogram PNG.",
+    toastUploaded: (n) => `Parsed ${n} Agilent .D run(s) locally in browser!`,
     errNoValidD: "No valid Agilent .D folders (.ch / .MS) found in uploaded files.",
     errInvalidZip: "Invalid ZIP archive.",
     errEmptyQuery: "Please enter a formula, SMILES, or MW.",
@@ -783,9 +865,7 @@ const I18N = {
   },
 };
 
-function t(key) {
-  return (I18N[state.lang] || I18N.ko)[key];
-}
+function t(key) { return (I18N[state.lang] || I18N.ko)[key]; }
 
 // === CHEMISTRY CONSTANTS ===
 const ELEMENT_ISOTOPES = {
@@ -835,12 +915,17 @@ const state = {
   compareIds: [],
   activeTab: "analyze",
   showUV: true, showTIC: true, showBPC: false, showBL: false,
+  showPeakShade: true, showPeakRt: true, showPeakPct: true,
   baselineCorrect: true,
   msDelayMin: 0.05,
   smoothWindow: 0,
   dragTool: "zoom",
-  zoomX: null,
-  specZoomX: null,
+  zoomX: null,       // [rt0, rt1] or null
+  zoomY: {},         // { UV: [y0, y1], MS: [y0, y1], EIC: [y0, y1] }
+  specZoomX: null,   // [mz0, mz1] or null
+  specZoomY: null,   // [y0, y1] or null
+  hoverChromX: null, // live cursor X px on chromatogram (only while hovering)
+  hoverSpecX: null,  // live cursor X px on spectrum (only while hovering)
   selectedRT: null,
   bgRange: null,
   specRel: true,
@@ -875,12 +960,10 @@ function applyLanguage(lang) {
   document.getElementById("btnLangEn").classList.toggle("active", lang === "en");
 
   document.querySelectorAll("[data-i18n]").forEach((el) => {
-    const k = el.dataset.i18n;
-    const val = t(k);
+    const val = t(el.dataset.i18n);
     if (typeof val === "string") el.textContent = val;
   });
 
-  // Placeholders
   document.getElementById("inEicMz").placeholder = t("phEicMz");
   document.getElementById("inCompQuery").placeholder = t("phCompQuery");
   document.getElementById("inIsoRt").placeholder = t("phIsoRt");
@@ -888,14 +971,12 @@ function applyLanguage(lang) {
   document.getElementById("inRpStart").placeholder = t("phRpStart");
   document.getElementById("inRpEnd").placeholder = t("phRpEnd");
 
-  // Presets bar
   const pBar = document.getElementById("compPresetsBar");
   pBar.innerHTML = `<span style="color:var(--muted);">${t("quickExamples")}</span>` +
     BUILD_PRESETS.map((p, idx) =>
       `<button class="btn btn-sm" onclick="applyPreset(${idx})">${lang === "en" ? p.btnEn : p.btnKo}</button>`
     ).join("");
 
-  // Re-render compound table labels if open
   if (state.compResult) {
     renderCompoundResults();
     if (state.isoResult) renderIsotopeUI();
@@ -925,15 +1006,13 @@ async function gunzipBase64(b64) {
   const bytes = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
   const ds = new DecompressionStream("gzip");
-  const stream = new Blob([bytes]).stream().pipeThrough(ds);
-  const text = await new Response(stream).text();
+  const text = await new Response(new Blob([bytes]).stream().pipeThrough(ds)).text();
   return JSON.parse(text);
 }
 
 // === NATIVE ZERO-DEPENDENCY ZIP READER ===
 async function readZipEntries(arrayBuffer) {
-  const dv = new DataView(arrayBuffer);
-  const u8 = new Uint8Array(arrayBuffer);
+  const dv = new DataView(arrayBuffer), u8 = new Uint8Array(arrayBuffer);
   let eocd = -1;
   for (let i = u8.length - 22; i >= Math.max(0, u8.length - 65557); i--) {
     if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
@@ -941,8 +1020,7 @@ async function readZipEntries(arrayBuffer) {
   if (eocd < 0) throw new Error(t("errInvalidZip"));
   const cdCount = dv.getUint16(eocd + 10, true);
   let offset = dv.getUint32(eocd + 16, true);
-  const dec = new TextDecoder("utf-8");
-  const files = {};
+  const dec = new TextDecoder("utf-8"), files = {};
 
   for (let i = 0; i < cdCount; i++) {
     if (dv.getUint32(offset, true) !== 0x02014b50) break;
@@ -957,58 +1035,43 @@ async function readZipEntries(arrayBuffer) {
     if (name.endsWith("/") || name.includes("__MACOSX/")) continue;
 
     const low = name.toLowerCase();
-    if (!(low.endsWith(".ch") || low.endsWith(".ms") || low.endsWith("acq.txt") || low.endsWith("sample.xml") || low.endsWith("msparms.txt") || low.endsWith("run.log"))) {
-      continue;
-    }
-    const lNameLen = dv.getUint16(localOff + 26, true);
-    const lExtraLen = dv.getUint16(localOff + 28, true);
+    if (!(low.endsWith(".ch") || low.endsWith(".ms") || low.endsWith("acq.txt") || low.endsWith("sample.xml") || low.endsWith("msparms.txt") || low.endsWith("run.log"))) continue;
+    const lNameLen = dv.getUint16(localOff + 26, true), lExtraLen = dv.getUint16(localOff + 28, true);
     const dataStart = localOff + 30 + lNameLen + lExtraLen;
     const compBytes = u8.subarray(dataStart, dataStart + compSize);
-    if (method === 0) {
-      files[name] = compBytes.slice().buffer;
-    } else if (method === 8) {
+    if (method === 0) files[name] = compBytes.slice().buffer;
+    else if (method === 8) {
       const ds = new DecompressionStream("deflate-raw");
-      const ab = await new Response(new Blob([compBytes]).stream().pipeThrough(ds)).arrayBuffer();
-      files[name] = ab;
+      files[name] = await new Response(new Blob([compBytes]).stream().pipeThrough(ds)).arrayBuffer();
     }
   }
   return files;
 }
 
-// === CLIENT-SIDE AGILENT CHEMSTATION PARSERS (.ch & .MS & acq.txt) ===
+// === CLIENT-SIDE AGILENT PARSERS ===
 function decodeTextAuto(ab) {
   const u8 = new Uint8Array(ab);
   if (u8.length >= 2 && ((u8[0] === 0xff && u8[1] === 0xfe) || (u8[0] === 0xfe && u8[1] === 0xff))) {
     return new TextDecoder(u8[0] === 0xff ? "utf-16le" : "utf-16be").decode(u8).replace(/\r\n?/g, "\n");
   }
-  if (u8.length > 4 && u8[1] === 0 && u8[3] === 0) {
-    return new TextDecoder("utf-16le").decode(u8).replace(/\r\n?/g, "\n");
-  }
+  if (u8.length > 4 && u8[1] === 0 && u8[3] === 0) return new TextDecoder("utf-16le").decode(u8).replace(/\r\n?/g, "\n");
   return new TextDecoder("utf-8").decode(u8).replace(/\r\n?/g, "\n");
 }
-
 function readUtf16Pascal(u8, off) {
   if (off >= u8.length) return "";
   const len = u8[off];
   if (!len || off + 1 + len * 2 > u8.length) return "";
   return new TextDecoder("utf-16le").decode(u8.subarray(off + 1, off + 1 + len * 2)).replace(/\0/g, "").trim();
 }
-
 function parseAgilentCH(ab, fname) {
-  const dv = new DataView(ab);
-  const u8 = new Uint8Array(ab);
-  const vlen = u8[0];
-  const ver = new TextDecoder("ascii").decode(u8.subarray(1, 1 + vlen)).trim();
+  const dv = new DataView(ab), u8 = new Uint8Array(ab);
+  const ver = new TextDecoder("ascii").decode(u8.subarray(1, 1 + u8[0])).trim();
   if (!["130", "179", "181"].includes(ver)) throw new Error(`Unsupported .ch version ${ver}`);
   const dataOff = (dv.getUint32(0x108, false) - 1) * 512;
-  const startMs = dv.getInt32(0x11a, false);
-  const endMs = dv.getInt32(0x11e, false);
-  const units = readUtf16Pascal(u8, 4172) || "mAU";
-  const label = readUtf16Pascal(u8, 4213) || fname;
+  const startMs = dv.getInt32(0x11a, false), endMs = dv.getInt32(0x11e, false);
+  const units = readUtf16Pascal(u8, 4172) || "mAU", label = readUtf16Pascal(u8, 4213) || fname;
   const intercept = dv.getFloat64(4724, false);
-  let slope = dv.getFloat64(4732, false);
-  if (!slope) slope = 1.0;
-
+  let slope = dv.getFloat64(4732, false); if (!slope) slope = 1.0;
   let vals = [];
   if (ver === "179") {
     const n = Math.floor((u8.length - dataOff) / 8);
@@ -1016,17 +1079,12 @@ function parseAgilentCH(ab, fname) {
   } else {
     let pos = dataOff, cur = 0;
     while (pos + 2 <= u8.length) {
-      const flag = u8[pos], count = u8[pos + 1];
-      pos += 2;
+      const flag = u8[pos], count = u8[pos + 1]; pos += 2;
       if (flag === 0x10) {
         for (let k = 0; k < count && pos + 2 <= u8.length; k++) {
-          const delta = dv.getInt16(pos, false);
-          pos += 2;
-          if (delta === -32768) {
-            if (pos + 4 > u8.length) break;
-            cur = dv.getInt32(pos, false);
-            pos += 4;
-          } else cur += delta;
+          const delta = dv.getInt16(pos, false); pos += 2;
+          if (delta === -32768) { if (pos + 4 > u8.length) break; cur = dv.getInt32(pos, false); pos += 4; }
+          else cur += delta;
           vals.push(cur * slope + intercept);
         }
       } else break;
@@ -1037,48 +1095,32 @@ function parseAgilentCH(ab, fname) {
   const mWl = label.match(/(?:Wavelength|Sig)\s*=\s*(\d+(?:\.\d+)?)/i);
   return { label, units, wavelength: mWl ? Number(mWl[1]) : null, rt, intensity: vals };
 }
-
 function parseAgilentMS(ab) {
-  const dv = new DataView(ab);
-  const u8 = new Uint8Array(ab);
-  const vlen = u8[0];
-  const ver = new TextDecoder("ascii").decode(u8.subarray(1, 1 + vlen)).trim();
+  const dv = new DataView(ab), u8 = new Uint8Array(ab);
+  const ver = new TextDecoder("ascii").decode(u8.subarray(1, 1 + u8[0])).trim();
   if (ver !== "2") throw new Error(`Unsupported .MS version ${ver}`);
-  const dirOff = dv.getUint32(0x104, false) * 2 - 2;
-  const numScans = dv.getInt32(0x116, false);
-  const pow8 = [1, 8, 64, 512];
-  const rt = [], tic = [], bpc = [], bpmz = [], scans = [];
-
+  const dirOff = dv.getUint32(0x104, false) * 2 - 2, numScans = dv.getInt32(0x116, false);
+  const pow8 = [1, 8, 64, 512], rt = [], tic = [], bpc = [], bpmz = [], scans = [];
   for (let i = 0; i < numScans; i++) {
     const doff = dirOff + i * 12;
     const scanOff = dv.getUint32(doff, false) * 2 - 2;
-    const rtMs = dv.getInt32(doff + 4, false);
-    const ticVal = dv.getInt32(doff + 8, false);
-    rt.push(rtMs / 60000);
-    tic.push(ticVal);
+    rt.push(dv.getInt32(doff + 4, false) / 60000); tic.push(dv.getInt32(doff + 8, false));
     if (scanOff + 18 > u8.length) { bpc.push(0); bpmz.push(0); scans.push([]); continue; }
-    const nPeaks = dv.getUint16(scanOff + 12, false);
-    const bpMzRaw = dv.getUint16(scanOff + 14, false);
-    const bpAbRaw = dv.getUint16(scanOff + 16, false);
-    bpmz.push(bpMzRaw / 20);
-    bpc.push((bpAbRaw & 0x3fff) * pow8[bpAbRaw >> 14]);
+    const nPeaks = dv.getUint16(scanOff + 12, false), bpMzRaw = dv.getUint16(scanOff + 14, false), bpAbRaw = dv.getUint16(scanOff + 16, false);
+    bpmz.push(bpMzRaw / 20); bpc.push((bpAbRaw & 0x3fff) * pow8[bpAbRaw >> 14]);
     const pk = [];
     for (let j = nPeaks - 1; j >= 0; j--) {
-      const p = scanOff + 18 + j * 4;
-      if (p + 4 > u8.length) continue;
-      const mz = dv.getUint16(p, false) / 20;
-      const abRaw = dv.getUint16(p + 2, false);
+      const p = scanOff + 18 + j * 4; if (p + 4 > u8.length) continue;
+      const mz = dv.getUint16(p, false) / 20, abRaw = dv.getUint16(p + 2, false);
       pk.push([mz, (abRaw & 0x3fff) * pow8[abRaw >> 14]]);
     }
     scans.push(pk);
   }
   return { rt, tic, bpc, bpmz, scans };
 }
-
 function parseAcqMetadata(acqText, sampleXml, msParms, runLog, folderName) {
   const m = {
-    sample_name: folderName.replace(/\.D$/i, ""),
-    folder_name: folderName,
+    sample_name: folderName.replace(/\.D$/i, ""), folder_name: folderName,
     acquired_at: "", instrument: "Agilent LC/MSD", method_name: "",
     flow_ml_min: null, stop_time_min: null, column_temp_c: null, injection_vol_ul: null,
     solvent_a: "", solvent_b: "", gradient: [],
@@ -1123,15 +1165,12 @@ function parseAcqMetadata(acqText, sampleXml, msParms, runLog, folderName) {
   }
   return m;
 }
-
 function buildRunsFromFileMap(fileMap) {
   const groups = {};
   for (const [path, ab] of Object.entries(fileMap)) {
-    const parts = path.split("/");
-    const dIdx = parts.findIndex((p) => p.toUpperCase().endsWith(".D"));
+    const parts = path.split("/"), dIdx = parts.findIndex((p) => p.toUpperCase().endsWith(".D"));
     if (dIdx < 0) continue;
-    const dPath = parts.slice(0, dIdx + 1).join("/");
-    const rel = parts.slice(dIdx + 1).join("/");
+    const dPath = parts.slice(0, dIdx + 1).join("/"), rel = parts.slice(dIdx + 1).join("/");
     if (!groups[dPath]) groups[dPath] = { folder: parts[dIdx], files: {} };
     groups[dPath].files[rel.toUpperCase()] = { name: rel, ab };
   }
@@ -1166,16 +1205,13 @@ function movingSmooth(y, win) {
   }
   return out;
 }
-
 function estimateBaseline(y) {
-  const n = y.length;
-  if (n < 10) return new Array(n).fill(0);
+  const n = y.length; if (n < 10) return new Array(n).fill(0);
   const win = Math.max(25, Math.floor(n / 18));
   let bl = new Array(n);
   for (let i = 0; i < n; i++) {
     let mn = Infinity;
-    const a = Math.max(0, i - win), b = Math.min(n - 1, i + win);
-    for (let j = a; j <= b; j += 2) if (y[j] < mn) mn = y[j];
+    for (let j = Math.max(0, i - win); j <= Math.min(n - 1, i + win); j += 2) if (y[j] < mn) mn = y[j];
     bl[i] = mn;
   }
   for (let pass = 0; pass < 3; pass++) {
@@ -1191,35 +1227,27 @@ function estimateBaseline(y) {
   }
   return bl;
 }
-
 function processSignal(y, doBL, smoothWin) {
   const sm = movingSmooth(y, smoothWin);
   if (!doBL) return { y: sm, bl: new Array(y.length).fill(0) };
   const bl = estimateBaseline(sm);
   return { y: sm.map((v, i) => v - bl[i]), bl };
 }
-
 function getMsSummaryAt(ms, rtTarget, delayMin) {
   if (!ms || !ms.rt.length) return { bp: null, top: [] };
   const target = rtTarget + delayMin;
   let best = 0, bestD = Infinity;
-  for (let i = 0; i < ms.rt.length; i++) {
-    const d = Math.abs(ms.rt[i] - target);
-    if (d < bestD) { bestD = d; best = i; }
-  }
+  for (let i = 0; i < ms.rt.length; i++) { const d = Math.abs(ms.rt[i] - target); if (d < bestD) { bestD = d; best = i; } }
   if (bestD > 0.5) return { bp: null, top: [] };
-  const sc = ms.scans[best];
-  if (!sc || !sc.length) return { bp: null, top: [] };
+  const sc = ms.scans[best]; if (!sc || !sc.length) return { bp: null, top: [] };
   const sorted = sc.slice().sort((a, b) => b[1] - a[1]);
   return { bp: +sorted[0][0].toFixed(2), top: sorted.slice(0, 3) };
 }
-
 function detectPeaksUV(run) {
   if (!run?.uv) return [];
   const rt = run.uv.rt;
   const { y } = processSignal(run.uv.intensity, state.baselineCorrect, Math.max(state.smoothWindow, 5));
-  const n = y.length;
-  if (n < 5) return [];
+  const n = y.length; if (n < 5) return [];
   let yMin = Infinity, yMax = -Infinity;
   for (let i = 0; i < n; i++) if (rt[i] >= state.rtMin) { if (y[i] < yMin) yMin = y[i]; if (y[i] > yMax) yMax = y[i]; }
   const span = yMax - yMin; if (span <= 0) return [];
@@ -1256,7 +1284,6 @@ function detectPeaksUV(run) {
   const tot = raw.reduce((s, p) => s + p.area, 0) || 1;
   return raw.map((p, i) => ({ ...p, peak_no: i + 1, label: `Peak ${i + 1}`, area_pct: +(p.area / tot * 100).toFixed(2) }));
 }
-
 function integrateManual(run, ranges) {
   if (!run?.uv || !ranges.length) return [];
   const rt = run.uv.rt;
@@ -1281,7 +1308,6 @@ function integrateManual(run, ranges) {
   const tot = raw.reduce((s, p) => s + p.area, 0) || 1;
   return raw.map((p) => ({ ...p, area_pct: +(p.area / tot * 100).toFixed(2) }));
 }
-
 function extractSpectrumJS(ms, rtStart, rtEnd, bgStart, bgEnd, delayMin) {
   if (!ms || !ms.rt.length) return null;
   const aligned = ms.rt.map((x) => x - delayMin);
@@ -1308,8 +1334,7 @@ function extractSpectrumJS(ms, rtStart, rtEnd, bgStart, bgEnd, delayMin) {
   const sigMap = binScans(sigIdx);
   let bgCount = 0;
   if (bgStart !== null && bgEnd !== null) {
-    const a = Math.min(bgStart, bgEnd), b = Math.max(bgStart, bgEnd);
-    const bgIdx = [];
+    const a = Math.min(bgStart, bgEnd), b = Math.max(bgStart, bgEnd), bgIdx = [];
     for (let i = 0; i < aligned.length; i++) if (aligned[i] >= a && aligned[i] <= b) bgIdx.push(i);
     bgCount = bgIdx.length;
     if (bgCount > 0) {
@@ -1327,8 +1352,7 @@ function extractSpectrumJS(ms, rtStart, rtEnd, bgStart, bgEnd, delayMin) {
     const v = sigMap.get(k), r = maxI > 0 ? v / maxI * 100 : 0;
     if (r >= 0.3) { mz.push(k / 10); intensity.push(v); rel.push(r); }
   }
-  const order = mz.map((_, i) => i).sort((a, b) => intensity[b] - intensity[a]);
-  const top = [];
+  const order = mz.map((_, i) => i).sort((a, b) => intensity[b] - intensity[a]), top = [];
   for (const idx of order) {
     if (top.every((p) => Math.abs(p.mz - mz[idx]) > 0.45)) {
       top.push({ mz: mz[idx], intensity: intensity[idx], rel: rel[idx] });
@@ -1337,15 +1361,9 @@ function extractSpectrumJS(ms, rtStart, rtEnd, bgStart, bgEnd, delayMin) {
   }
   return { mz, intensity, rel, n_scans: sigIdx.length, bg_scans: bgCount, rt_start: aligned[sigIdx[0]], rt_end: aligned[sigIdx[sigIdx.length - 1]], top };
 }
-
 function extractEICJS(ms, targetMz, tol, delayMin, smoothWin) {
-  const lo = targetMz - tol, hi = targetMz + tol;
-  const rt = ms.rt.map((x) => x - delayMin);
-  let vals = ms.scans.map((sc) => {
-    let s = 0;
-    for (let i = 0; i < sc.length; i++) if (sc[i][0] >= lo && sc[i][0] <= hi) s += sc[i][1];
-    return s;
-  });
+  const lo = targetMz - tol, hi = targetMz + tol, rt = ms.rt.map((x) => x - delayMin);
+  let vals = ms.scans.map((sc) => { let s = 0; for (let i = 0; i < sc.length; i++) if (sc[i][0] >= lo && sc[i][0] <= hi) s += sc[i][1]; return s; });
   if (smoothWin >= 3) vals = movingSmooth(vals, smoothWin);
   let maxI = 0, maxRt = rt[0] || 0;
   for (let i = 0; i < vals.length; i++) if (vals[i] > maxI) { maxI = vals[i]; maxRt = rt[i]; }
@@ -1355,23 +1373,17 @@ function extractEICJS(ms, targetMz, tol, delayMin, smoothWin) {
 // === CHEMISTRY ===
 function parseFormulaCounts(formula) {
   const clean = formula.trim(), counts = {};
-  let rebuilt = "";
-  const re = /([A-Z][a-z]?)(\d*)/g;
-  let m;
+  let rebuilt = ""; const re = /([A-Z][a-z]?)(\d*)/g; let m;
   while ((m = re.exec(clean)) !== null) {
     const el = m[1], n = m[2] ? parseInt(m[2], 10) : 1;
     if (!ELEMENT_ISOTOPES[el]) throw new Error(t("errElem")(el));
-    counts[el] = (counts[el] || 0) + n;
-    rebuilt += m[0];
+    counts[el] = (counts[el] || 0) + n; rebuilt += m[0];
   }
   if (rebuilt !== clean || !Object.keys(counts).length) throw new Error(t("errFormula")(formula));
   return counts;
 }
-
 function parseSmilesCounts(smiles) {
-  const s = smiles.trim();
-  const valence = { B: 3, C: 4, N: 3, O: 2, P: 3, S: 2, F: 1, Cl: 1, Br: 1, I: 1 };
-  const aromVal = { c: 4, n: 3, o: 2, s: 2, p: 3 };
+  const s = smiles.trim(), valence = { B:3, C:4, N:3, O:2, P:3, S:2, F:1, Cl:1, Br:1, I:1 }, aromVal = { c:4, n:3, o:2, s:2, p:3 };
   const atoms = [], stack = [], rings = {};
   let prev = -1, pendingBond = 1, i = 0;
   while (i < s.length) {
@@ -1384,36 +1396,27 @@ function parseSmilesCounts(smiles) {
     if (ch === "-" || ch === "/" || ch === "\\") { pendingBond = 1; i++; continue; }
     if (ch === ":") { pendingBond = 1.5; i++; continue; }
     if (/[0-9%]/.test(ch)) {
-      let rnum = ch;
-      if (ch === "%") { rnum = s.slice(i + 1, i + 3); i += 3; } else i++;
+      let rnum = ch; if (ch === "%") { rnum = s.slice(i + 1, i + 3); i += 3; } else i++;
       if (rings[rnum] !== undefined) {
-        const other = rings[rnum];
-        const b = (pendingBond === 1 && atoms[prev].arom && atoms[other].arom) ? 1.5 : pendingBond;
+        const other = rings[rnum], b = (pendingBond === 1 && atoms[prev].arom && atoms[other].arom) ? 1.5 : pendingBond;
         atoms[prev].bo += b; atoms[other].bo += b; delete rings[rnum];
       } else rings[rnum] = prev;
       pendingBond = 1; continue;
     }
     let el = null, arom = false, expH = null;
     if (ch === "[") {
-      const end = s.indexOf("]", i);
-      if (end < 0) throw new Error("SMILES bracket error");
-      const inner = s.slice(i + 1, end);
-      const bm = inner.match(/^\d*([A-Z][a-z]?|[cnosp])(?:@+)?(?:H(\d*))?/);
+      const end = s.indexOf("]", i); if (end < 0) throw new Error("SMILES bracket error");
+      const inner = s.slice(i + 1, end), bm = inner.match(/^\d*([A-Z][a-z]?|[cnosp])(?:@+)?(?:H(\d*))?/);
       if (!bm) throw new Error(`SMILES error: [${inner}]`);
       el = bm[1]; arom = el === el.toLowerCase(); if (arom) el = el.toUpperCase();
-      expH = inner.includes("H") ? (bm[2] ? parseInt(bm[2], 10) : 1) : 0;
-      i = end + 1;
+      expH = inner.includes("H") ? (bm[2] ? parseInt(bm[2], 10) : 1) : 0; i = end + 1;
     } else if (s.startsWith("Cl", i) || s.startsWith("Br", i)) { el = s.slice(i, i + 2); i += 2; }
     else if (/[BCNOPSFI]/.test(ch)) { el = ch; i++; }
     else if (/[cnosp]/.test(ch)) { el = ch.toUpperCase(); arom = true; i++; }
     else throw new Error(`SMILES char error: '${ch}'`);
     if (!ELEMENT_ISOTOPES[el]) throw new Error(t("errElem")(el));
-    const idx = atoms.length;
-    atoms.push({ el, arom, expH, bo: 0 });
-    if (prev >= 0) {
-      const b = (pendingBond === 1 && arom && atoms[prev].arom) ? 1.5 : pendingBond;
-      atoms[prev].bo += b; atoms[idx].bo += b;
-    }
+    const idx = atoms.length; atoms.push({ el, arom, expH, bo: 0 });
+    if (prev >= 0) { const b = (pendingBond === 1 && arom && atoms[prev].arom) ? 1.5 : pendingBond; atoms[prev].bo += b; atoms[idx].bo += b; }
     prev = idx; pendingBond = 1;
   }
   const counts = {};
@@ -1425,25 +1428,20 @@ function parseSmilesCounts(smiles) {
   const order = ["C", "H", ...Object.keys(counts).filter((k) => k !== "C" && k !== "H").sort()];
   return { counts, formula: order.filter((k) => counts[k]).map((k) => k + (counts[k] > 1 ? counts[k] : "")).join("") };
 }
-
 function resolveCompound(query) {
-  const q = query.trim();
-  if (!q) throw new Error(t("errEmptyQuery"));
+  const q = query.trim(); if (!q) throw new Error(t("errEmptyQuery"));
   if (/^\d+(?:\.\d+)?$/.test(q)) { const mw = parseFloat(q); return { type: "mw", formula: null, counts: null, exact: mw, avg: mw }; }
   if (/^([A-Z][a-z]?\d*)+$/.test(q) && /\d/.test(q)) {
     try {
-      const counts = parseFormulaCounts(q);
-      let exact = 0, avg = 0;
+      const counts = parseFormulaCounts(q); let exact = 0, avg = 0;
       for (const [el, n] of Object.entries(counts)) { exact += ELEMENT_ISOTOPES[el][0] * n; avg += ELEMENT_AVG[el] * n; }
       return { type: "formula", formula: q, counts, exact, avg };
     } catch {}
   }
-  const { counts, formula } = parseSmilesCounts(q);
-  let exact = 0, avg = 0;
+  const { counts, formula } = parseSmilesCounts(q); let exact = 0, avg = 0;
   for (const [el, n] of Object.entries(counts)) { exact += ELEMENT_ISOTOPES[el][0] * n; avg += ELEMENT_AVG[el] * n; }
   return { type: "smiles", formula, counts, exact, avg };
 }
-
 function polyPow(dist, n) {
   let res = new Map([[0, 1]]), base = new Map(dist), exp = n;
   while (exp > 0) {
@@ -1461,7 +1459,6 @@ function polyPow(dist, n) {
   }
   return res;
 }
-
 function simulateIsotopeJS(info, adductName, ms, rtCenter) {
   if (!info.counts) throw new Error(t("errIsoNeedFormula"));
   const ad = ADDUCTS.find((a) => a[0] === adductName) || ADDUCTS[0];
@@ -1469,7 +1466,6 @@ function simulateIsotopeJS(info, adductName, ms, rtCenter) {
   const counts = {};
   for (const [el, n] of Object.entries(info.counts)) counts[el] = n * mult;
   for (const [el, d] of Object.entries(fDelta)) { counts[el] = (counts[el] || 0) + d; if (counts[el] <= 0) delete counts[el]; }
-
   let tot = new Map([[0, 1]]);
   for (const [el, n] of Object.entries(counts)) {
     if (!ELEMENT_ISOTOPES[el] || n <= 0) continue;
@@ -1572,27 +1568,12 @@ function renderChromatogram(dragBox = null) {
   const eicList = hasEIC ? state.eicTargets.map((et) => ({ ...et, ...extractEICJS(run.ms, et.mz, et.tolerance, state.msDelayMin, state.smoothWindow) })) : [];
 
   const fullTop = padT, fullBot = h - padB;
+
+  // Background subtraction region highlight (only when explicitly set)
   if (state.bgRange) {
     const bx0 = Math.max(padL, xToPx(Math.min(state.bgRange.start, state.bgRange.end)));
     const bx1 = Math.min(padL + plotW, xToPx(Math.max(state.bgRange.start, state.bgRange.end)));
     if (bx1 > bx0) { ctx.fillStyle = "rgba(245, 158, 11, 0.14)"; ctx.fillRect(bx0, fullTop, bx1 - bx0, fullBot - fullTop); }
-  }
-  if (state.selectedRT) {
-    if (state.selectedRT.end !== null && Math.abs(state.selectedRT.end - state.selectedRT.start) > 0.002) {
-      const sx0 = Math.max(padL, xToPx(Math.min(state.selectedRT.start, state.selectedRT.end)));
-      const sx1 = Math.min(padL + plotW, xToPx(Math.max(state.selectedRT.start, state.selectedRT.end)));
-      if (sx1 > sx0) {
-        ctx.fillStyle = "rgba(13, 148, 136, 0.14)"; ctx.fillRect(sx0, fullTop, sx1 - sx0, fullBot - fullTop);
-        ctx.strokeStyle = "#0d9488"; ctx.setLineDash([4, 3]); ctx.lineWidth = 1.2;
-        ctx.strokeRect(sx0, fullTop, sx1 - sx0, fullBot - fullTop); ctx.setLineDash([]);
-      }
-    } else {
-      const sx = xToPx(state.selectedRT.start);
-      if (sx >= padL && sx <= padL + plotW) {
-        ctx.strokeStyle = "#0d9488"; ctx.setLineDash([4, 3]); ctx.lineWidth = 1.4;
-        ctx.beginPath(); ctx.moveTo(sx, fullTop); ctx.lineTo(sx, fullBot); ctx.stroke(); ctx.setLineDash([]);
-      }
-    }
   }
 
   const xTicks = niceTicks(x0, x1, 8);
@@ -1609,8 +1590,9 @@ function renderChromatogram(dragBox = null) {
     ctx.stroke();
     if (fill && started) {
       const zPy = top + ph - (0 - yMin) / Math.max(1e-9, yMax - yMin) * ph;
-      ctx.lineTo(lastPx, Math.min(top + ph, zPy)); ctx.lineTo(firstPx, Math.min(top + ph, zPy)); ctx.closePath();
-      ctx.fillStyle = fill; ctx.fill();
+      ctx.lineTo(lastPx, Math.min(top + ph, Math.max(top, zPy)));
+      ctx.lineTo(firstPx, Math.min(top + ph, Math.max(top, zPy)));
+      ctx.closePath(); ctx.fillStyle = fill; ctx.fill();
     }
     ctx.restore();
   };
@@ -1621,6 +1603,8 @@ function renderChromatogram(dragBox = null) {
     mn = Math.min(0, mn);
     return [mn, mx <= mn ? mn + 1 : mx * 1.14];
   };
+
+  const panelGeoms = [];
 
   panels.forEach((pType, pIdx) => {
     const top = padT + pIdx * (panelH + gap), bot = top + panelH;
@@ -1640,9 +1624,19 @@ function renderChromatogram(dragBox = null) {
       yMin = 0; yMax = mx; yTitle = "EIC (Counts)";
     }
 
+    // Apply per-panel Y zoom if active
+    if (state.zoomY[pType]) {
+      [yMin, yMax] = state.zoomY[pType];
+    }
+
+    const pxToY = (py) => yMin + (bot - py) / panelH * (yMax - yMin);
+    const yToPx = (val) => bot - (val - yMin) / Math.max(1e-9, yMax - yMin) * panelH;
+    panelGeoms.push({ pType, top, bot, yMin, yMax, pxToY, yToPx });
+
     ctx.strokeStyle = "#f1f5f9"; ctx.lineWidth = 1;
     for (const yt of niceTicks(yMin, yMax, 4)) {
-      const py = bot - (yt - yMin) / (yMax - yMin) * panelH;
+      const py = yToPx(yt);
+      if (py < top - 1 || py > bot + 1) continue;
       ctx.beginPath(); ctx.moveTo(padL, py); ctx.lineTo(padL + plotW, py); ctx.stroke();
       ctx.fillStyle = "#64748b"; ctx.font = "10px ui-monospace, monospace"; ctx.textAlign = "right";
       ctx.fillText(fmtNum(yt), padL - 6, py + 3);
@@ -1663,16 +1657,24 @@ function renderChromatogram(dragBox = null) {
     if (pType === "UV" && uvProc) {
       const labeled = [], allowed = new Set();
       [...lastPeaks].sort((a, b) => b.area_pct - a.area_pct).forEach((p) => {
-        if (labeled.every((r) => Math.abs(r - p.rt) > (x1 - x0) * 0.045)) { labeled.push(p.rt); allowed.add(p.peak_no); }
+        if (labeled.every((r) => Math.abs(r - p.rt) > (x1 - x0) * 0.055)) { labeled.push(p.rt); allowed.add(p.peak_no); }
       });
       ctx.save(); ctx.beginPath(); ctx.rect(padL, top, plotW, panelH); ctx.clip();
       for (const p of lastPeaks) {
-        const px0 = xToPx(p.rt_start), px1 = xToPx(p.rt_end);
-        ctx.fillStyle = "rgba(37, 99, 235, 0.09)"; ctx.fillRect(px0, top, px1 - px0, panelH);
-        if (allowed.has(p.peak_no) && p.rt >= x0 && p.rt <= x1) {
-          const px = xToPx(p.rt), py = Math.max(top + 16, bot - (p.height - yMin) / (yMax - yMin) * panelH - 5);
+        if (state.showPeakShade) {
+          const px0 = xToPx(p.rt_start), px1 = xToPx(p.rt_end);
+          ctx.fillStyle = "rgba(37, 99, 235, 0.09)";
+          ctx.fillRect(px0, top, px1 - px0, panelH);
+        }
+        if ((state.showPeakRt || state.showPeakPct) && allowed.has(p.peak_no) && p.rt >= x0 && p.rt <= x1) {
+          const parts = [];
+          if (state.showPeakRt) parts.push(`${p.rt.toFixed(2)} min.`);
+          if (state.showPeakPct) parts.push(`(${p.area_pct.toFixed(1)}%)`);
+          const labelTxt = parts.join(" ");
+          const px = xToPx(p.rt);
+          const py = Math.max(top + 15, Math.min(bot - 6, yToPx(p.height) - 6));
           ctx.fillStyle = "#1e293b"; ctx.font = "600 9.5px ui-monospace, monospace"; ctx.textAlign = "center";
-          ctx.fillText(`${p.rt.toFixed(2)} (${p.area_pct.toFixed(1)}%)`, px, py);
+          ctx.fillText(labelTxt, px, py);
         }
       }
       ctx.restore();
@@ -1686,22 +1688,49 @@ function renderChromatogram(dragBox = null) {
     }
   });
 
+  // Live hover vertical dashed crosshair (ONLY visible while mouse cursor is over the canvas, never pinned on click)
+  if (!dragBox && state.hoverChromX !== null && state.hoverChromX >= padL && state.hoverChromX <= padL + plotW) {
+    ctx.strokeStyle = "rgba(13, 148, 136, 0.75)";
+    ctx.setLineDash([4, 3]);
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(state.hoverChromX, fullTop);
+    ctx.lineTo(state.hoverChromX, fullBot);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
   ctx.fillStyle = "#475569"; ctx.font = "10.5px ui-monospace, monospace"; ctx.textAlign = "center";
   for (const xt of xTicks) ctx.fillText(xt.toFixed(1), xToPx(xt), fullBot + 14);
   ctx.font = "600 11px sans-serif";
-  ctx.fillText("Retention Time (min)", padL + plotW / 2, h - 4);
+  ctx.fillText("Retention Time (min.)", padL + plotW / 2, h - 4);
 
+  // Active drag overlay box
   if (dragBox) {
-    const a = Math.max(padL, Math.min(dragBox.x0, dragBox.x1)), b = Math.min(padL + plotW, Math.max(dragBox.x0, dragBox.x1));
-    const col = state.dragTool === "background" ? "rgba(217,119,6,0.2)" : state.dragTool === "manual_peak" ? "rgba(37,99,235,0.2)" : state.dragTool === "spectrum" ? "rgba(13,148,136,0.2)" : "rgba(15,23,42,0.14)";
-    ctx.fillStyle = col; ctx.fillRect(a, fullTop, b - a, fullBot - fullTop);
-    ctx.strokeStyle = "#334155"; ctx.lineWidth = 1; ctx.strokeRect(a, fullTop, b - a, fullBot - fullTop);
+    const ax = Math.max(padL, Math.min(dragBox.x0, dragBox.x1));
+    const bx = Math.min(padL + plotW, Math.max(dragBox.x0, dragBox.x1));
+    if (state.dragTool === "zoom" && dragBox.panel) {
+      // 2D rectangular XY zoom box clamped inside the active panel
+      const ay = Math.max(dragBox.panel.top, Math.min(dragBox.y0, dragBox.y1));
+      const by = Math.min(dragBox.panel.bot, Math.max(dragBox.y0, dragBox.y1));
+      ctx.fillStyle = "rgba(37, 99, 235, 0.14)";
+      ctx.fillRect(ax, ay, bx - ax, by - ay);
+      ctx.strokeStyle = "#2563eb";
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([4, 2]);
+      ctx.strokeRect(ax, ay, bx - ax, by - ay);
+      ctx.setLineDash([]);
+    } else {
+      const col = state.dragTool === "background" ? "rgba(217,119,6,0.2)" : state.dragTool === "manual_peak" ? "rgba(37,99,235,0.2)" : "rgba(13,148,136,0.2)";
+      ctx.fillStyle = col; ctx.fillRect(ax, fullTop, bx - ax, fullBot - fullTop);
+      ctx.strokeStyle = "#334155"; ctx.lineWidth = 1; ctx.strokeRect(ax, fullTop, bx - ax, fullBot - fullTop);
+    }
   }
-  lastChromGeom = { padL, plotW, padT, fullBot, x0, x1, pxToX, xToPx, run, uvProc, msRt, ticProc, eicList };
+  lastChromGeom = { padL, plotW, padT, fullBot, x0, x1, pxToX, xToPx, run, uvProc, msRt, ticProc, eicList, panelGeoms };
 }
 
 // === RENDER MASS SPECTRUM ===
-function renderSpectrum() {
+function renderSpectrum(specDragBox = null) {
   const run = getActiveRun();
   const canvas = document.getElementById("specCanvas");
   const { ctx, w, h } = setupCanvas(canvas);
@@ -1725,7 +1754,7 @@ function renderSpectrum() {
     return;
   }
 
-  rangeBadge.textContent = sp.n_scans === 1 ? `RT ${sp.rt_start.toFixed(3)} min` : `Avg ${sp.rt_start.toFixed(2)}–${sp.rt_end.toFixed(2)} min (${sp.n_scans} scans)`;
+  rangeBadge.textContent = sp.n_scans === 1 ? `RT ${sp.rt_start.toFixed(3)} min.` : `Avg ${sp.rt_start.toFixed(2)}–${sp.rt_end.toFixed(2)} min. (${sp.n_scans} scans)`;
   if (sp.bg_scans > 0) { bgBadge.textContent = `${t("bgSubtracted")} (${sp.bg_scans})`; bgBadge.classList.remove("hidden"); }
   else bgBadge.classList.add("hidden");
 
@@ -1737,17 +1766,23 @@ function renderSpectrum() {
   const x0 = state.specZoomX ? state.specZoomX[0] : Math.max(50, Math.floor(sp.mz[0] / 50) * 50);
   const x1 = state.specZoomX ? state.specZoomX[1] : Math.ceil(sp.mz[sp.mz.length - 1] / 100) * 100;
   const vals = state.specRel ? sp.rel : sp.intensity;
-  let yMax = state.specRel ? 114 : 1;
+
+  let yMin = 0, yMax = state.specRel ? 114 : 1;
   if (!state.specRel) {
     for (let i = 0; i < sp.mz.length; i++) if (sp.mz[i] >= x0 && sp.mz[i] <= x1 && vals[i] > yMax) yMax = vals[i];
     yMax *= 1.15;
   }
+  if (state.specZoomY) { [yMin, yMax] = state.specZoomY; }
+
   const xToPx = (x) => padL + (x - x0) / Math.max(1e-6, x1 - x0) * plotW;
   const pxToX = (px) => x0 + (px - padL) / plotW * (x1 - x0);
+  const yToPx = (v) => padT + plotH - (v - yMin) / Math.max(1e-9, yMax - yMin) * plotH;
+  const pxToY = (py) => yMin + (padT + plotH - py) / plotH * (yMax - yMin);
 
   ctx.strokeStyle = "#f1f5f9"; ctx.lineWidth = 1;
-  for (const yt of niceTicks(0, yMax, 4)) {
-    const py = padT + plotH - yt / yMax * plotH;
+  for (const yt of niceTicks(yMin, yMax, 4)) {
+    const py = yToPx(yt);
+    if (py < padT - 1 || py > padT + plotH + 1) continue;
     ctx.beginPath(); ctx.moveTo(padL, py); ctx.lineTo(padL + plotW, py); ctx.stroke();
     ctx.fillStyle = "#64748b"; ctx.font = "10px ui-monospace, monospace"; ctx.textAlign = "right";
     ctx.fillText(fmtNum(yt), padL - 6, py + 3);
@@ -1764,10 +1799,11 @@ function renderSpectrum() {
 
   ctx.save(); ctx.beginPath(); ctx.rect(padL, padT, plotW, plotH); ctx.clip();
   ctx.strokeStyle = "#0f766e"; ctx.lineWidth = 1.4; ctx.beginPath();
+  const basePy = Math.min(padT + plotH, yToPx(0));
   for (let i = 0; i < sp.mz.length; i++) {
     if (sp.mz[i] < x0 || sp.mz[i] > x1) continue;
-    const px = xToPx(sp.mz[i]), py = padT + plotH - vals[i] / yMax * plotH;
-    ctx.moveTo(px, padT + plotH); ctx.lineTo(px, py);
+    const px = xToPx(sp.mz[i]), py = yToPx(vals[i]);
+    ctx.moveTo(px, basePy); ctx.lineTo(px, py);
   }
   ctx.stroke();
 
@@ -1778,13 +1814,34 @@ function renderSpectrum() {
     if (labeled.every((m) => Math.abs(m - p.mz) >= minSep)) {
       labeled.push(p.mz);
       const val = state.specRel ? p.rel : p.intensity;
-      const py = Math.max(padT + 11, padT + plotH - val / yMax * plotH - 4);
-      ctx.fillText(p.mz.toFixed(1), xToPx(p.mz), py);
+      const py = Math.max(padT + 11, yToPx(val) - 4);
+      if (py <= padT + plotH) ctx.fillText(p.mz.toFixed(1), xToPx(p.mz), py);
       if (labeled.length >= 7) break;
     }
   }
   ctx.restore();
-  lastSpecGeom = { padL, plotW, padT, plotH, x0, x1, pxToX, xToPx, vals };
+
+  // Live hover dashed cursor line on Mass Spectrum (only while hovering)
+  if (!specDragBox && state.hoverSpecX !== null && state.hoverSpecX >= padL && state.hoverSpecX <= padL + plotW) {
+    ctx.strokeStyle = "rgba(15, 118, 110, 0.55)";
+    ctx.setLineDash([4, 3]); ctx.lineWidth = 1.1;
+    ctx.beginPath(); ctx.moveTo(state.hoverSpecX, padT); ctx.lineTo(state.hoverSpecX, padT + plotH); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  // 2D rectangular XY zoom box on spectrum
+  if (specDragBox) {
+    const ax = Math.max(padL, Math.min(specDragBox.x0, specDragBox.x1));
+    const bx = Math.min(padL + plotW, Math.max(specDragBox.x0, specDragBox.x1));
+    const ay = Math.max(padT, Math.min(specDragBox.y0, specDragBox.y1));
+    const by = Math.min(padT + plotH, Math.max(specDragBox.y0, specDragBox.y1));
+    ctx.fillStyle = "rgba(15, 118, 110, 0.14)";
+    ctx.fillRect(ax, ay, bx - ax, by - ay);
+    ctx.strokeStyle = "#0f766e"; ctx.lineWidth = 1.2; ctx.setLineDash([4, 2]);
+    ctx.strokeRect(ax, ay, bx - ax, by - ay); ctx.setLineDash([]);
+  }
+
+  lastSpecGeom = { padL, plotW, padT, plotH, x0, x1, yMin, yMax, pxToX, xToPx, pxToY, yToPx, vals };
 }
 
 // === RENDER PEAK TABLE ===
@@ -1807,7 +1864,7 @@ function renderPeaks() {
           ? `<input type="text" value="${p.label.replace(/"/g, '&quot;')}" style="width:84px;padding:2px 5px;" onchange="updateManualLabel(${idx}, this.value)" />`
           : `<strong>${p.label}</strong>`}
       </td>
-      <td><div class="mono" style="font-weight:700;">${p.rt.toFixed(3)}</div><div class="mono" style="font-size:10px;color:#94a3b8;">${p.rt_start.toFixed(2)}–${p.rt_end.toFixed(2)}</div></td>
+      <td><div class="mono" style="font-weight:700;">${p.rt.toFixed(3)} min.</div><div class="mono" style="font-size:10px;color:#94a3b8;">${p.rt_start.toFixed(2)}–${p.rt_end.toFixed(2)} min.</div></td>
       <td>
         <strong class="mono" style="color:var(--blue);">${p.area_pct.toFixed(2)}%</strong>
         <span class="bar-bg"><span class="bar-fill" style="width:${Math.min(100, p.area_pct)}%"></span></span>
@@ -1850,7 +1907,6 @@ function renderIsotopeCanvas() {
   }
   ctx.strokeStyle = "#cbd5e1"; ctx.strokeRect(padL, padT, plotW, plotH);
 
-  // Observed sticks first (teal)
   ctx.strokeStyle = "#0d9488"; ctx.lineWidth = 2; ctx.beginPath();
   for (const op of iso.obs) {
     if (op.mz < x0 || op.mz > x1) continue;
@@ -1859,7 +1915,6 @@ function renderIsotopeCanvas() {
   }
   ctx.stroke();
 
-  // Theoretical bars (rose) + crisp white-backed pill labels
   const barW = Math.max(8, plotW / (x1 - x0) * 0.22);
   for (const tp of iso.theo) {
     if (tp.mz < x0 || tp.mz > x1) continue;
@@ -1867,17 +1922,12 @@ function renderIsotopeCanvas() {
     ctx.fillStyle = "rgba(225, 29, 72, 0.34)"; ctx.strokeStyle = "#e11d48"; ctx.lineWidth = 1.4;
     ctx.fillRect(px - barW / 2, padT + plotH - bh, barW, bh);
     ctx.strokeRect(px - barW / 2, padT + plotH - bh, barW, bh);
-
     const lbl = `${tp.label} (${tp.rel.toFixed(0)}%)`;
     ctx.font = "600 9.5px ui-monospace, monospace";
-    const tw = ctx.measureText(lbl).width + 6;
-    const ly = Math.max(padT + 11, padT + plotH - bh - 7);
-    ctx.fillStyle = "rgba(255,255,255,0.88)";
-    ctx.fillRect(px - tw / 2, ly - 10, tw, 12);
-    ctx.fillStyle = "#be123c"; ctx.textAlign = "center";
-    ctx.fillText(lbl, px, ly);
+    const tw = ctx.measureText(lbl).width + 6, ly = Math.max(padT + 11, padT + plotH - bh - 7);
+    ctx.fillStyle = "rgba(255,255,255,0.88)"; ctx.fillRect(px - tw / 2, ly - 10, tw, 12);
+    ctx.fillStyle = "#be123c"; ctx.textAlign = "center"; ctx.fillText(lbl, px, ly);
   }
-
   ctx.font = "10.5px sans-serif"; ctx.textAlign = "left";
   ctx.fillStyle = "#e11d48"; ctx.fillRect(padL + 6, 8, 10, 6);
   ctx.fillStyle = "#334155"; ctx.fillText(`${t("isoTheory")} (${iso.formula} ${iso.adduct})`, padL + 20, 15);
@@ -1897,7 +1947,7 @@ function renderCompareTab() {
     }).join("");
 
   document.getElementById("rpChips").innerHTML = state.reactionPeaks.map((rp) =>
-    `<span class="chip mono" style="background:#f1f5f9;"><strong>${rp.label}</strong> (${rp.rt_start.toFixed(2)}–${rp.rt_end.toFixed(2)}m) <button class="chip-x" onclick="deleteRp('${rp.id}')">✕</button></span>`
+    `<span class="chip mono" style="background:#f1f5f9;"><strong>${rp.label}</strong> (${rp.rt_start.toFixed(2)}–${rp.rt_end.toFixed(2)} min.) <button class="chip-x" onclick="deleteRp('${rp.id}')">✕</button></span>`
   ).join("");
 
   const activeRuns = state.runs.filter((r) => state.compareIds.includes(r.run_id));
@@ -1915,8 +1965,7 @@ function renderCompareTab() {
     return { run, rt, y, color: PALETTE[idx % PALETTE.length] };
   });
 
-  const padL = 56, padR = 16, padT = 26, padB = 34;
-  const plotW = w - padL - padR, plotH = h - padT - padB;
+  const padL = 56, padR = 16, padT = 26, padB = 34, plotW = w - padL - padR, plotH = h - padT - padB;
   const x0 = 0, x1 = Math.max(...traces.map((tr) => tr.rt[tr.rt.length - 1] || 13), 1);
   const rawMax = Math.max(...traces.flatMap((tr) => tr.y.length ? [Math.max(...tr.y)] : [1]), 1);
   const stepOff = state.cmpMode === "stacked" ? (state.cmpNorm ? 115 : rawMax * 1.15) : 0;
@@ -1943,6 +1992,8 @@ function renderCompareTab() {
     ctx.fillText(xt.toFixed(1), xToPx(xt), padT + plotH + 14);
   }
   ctx.strokeStyle = "#cbd5e1"; ctx.strokeRect(padL, padT, plotW, plotH);
+  ctx.fillStyle = "#475569"; ctx.font = "600 11px sans-serif"; ctx.textAlign = "center";
+  ctx.fillText("Retention Time (min.)", padL + plotW / 2, h - 4);
 
   let lx = padL + 4;
   traces.forEach((tr, idx) => {
@@ -1961,7 +2012,7 @@ function renderCompareTab() {
   });
 
   const tbl = document.getElementById("reactionTable");
-  const head = `<thead><tr><th>${t("colSample")}</th><th>${t("colAcquired")}</th>${state.reactionPeaks.map((rp) => `<th>${rp.label} (${rp.rt_start}–${rp.rt_end}m)</th>`).join("")}<th style="text-align:right;">${t("colTotalArea")}</th></tr></thead>`;
+  const head = `<thead><tr><th>${t("colSample")}</th><th>${t("colAcquired")}</th>${state.reactionPeaks.map((rp) => `<th>${rp.label} (${rp.rt_start}–${rp.rt_end} min.)</th>`).join("")}<th style="text-align:right;">${t("colTotalArea")}</th></tr></thead>`;
   const rows = activeRuns.map((run) => {
     const peaks = integrateManual(run, state.reactionPeaks);
     const tot = peaks.reduce((s, p) => s + p.area, 0);
@@ -1980,8 +2031,7 @@ function renderCompareTab() {
 
 // === RENDER METHOD TAB ===
 function renderMethodTab() {
-  const run = getActiveRun();
-  if (!run) return;
+  const run = getActiveRun(); if (!run) return;
   const m = run.metadata;
   document.getElementById("methodCards").innerHTML = `
     <div class="card"><div class="card-body">
@@ -1997,7 +2047,7 @@ function renderMethodTab() {
     <div class="card"><div class="card-body">
       <div class="sec-title">${t("mCard2")}</div>
       <div style="display:grid;grid-template-columns:95px 1fr;gap:5px;font-size:12px;">
-        <span style="color:var(--muted);">${t("mFlowTime")}</span><span class="mono">${m.flow_ml_min ?? "-"} mL/min / ${m.stop_time_min ?? "-"} min</span>
+        <span style="color:var(--muted);">${t("mFlowTime")}</span><span class="mono">${m.flow_ml_min ?? "-"} mL/min / ${m.stop_time_min ?? "-"} min.</span>
         <span style="color:var(--muted);">${t("mInjTemp")}</span><span class="mono">${m.injection_vol_ul ?? "-"} µL / ${m.column_temp_c ?? "-"} °C</span>
         <span style="color:var(--muted);">${t("mSolvA")}</span><span>${m.solvent_a || "-"}</span>
         <span style="color:var(--muted);">${t("mSolvB")}</span><span>${m.solvent_b || "-"}</span>
@@ -2039,7 +2089,7 @@ function renderMethodTab() {
   for (const g of m.gradient) {
     ctx.fillStyle = "#2563eb"; ctx.beginPath(); ctx.arc(xP(g.time_min), yP(g.percent_b), 3.5, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = "#475569"; ctx.font = "10px ui-monospace, monospace"; ctx.textAlign = "center";
-    ctx.fillText(g.time_min.toFixed(0) + "m", xP(g.time_min), padT + ph + 14);
+    ctx.fillText(g.time_min.toFixed(0) + " min.", xP(g.time_min), padT + ph + 14);
   }
 }
 
@@ -2082,12 +2132,19 @@ function renderBanner() {
   document.getElementById("bannerMeta").textContent = `${m.acquired_at || ""} · ${m.instrument || ""}`;
 }
 
+function syncPeakToggleBtns() {
+  document.getElementById("btnTogglePeakShade").classList.toggle("btn-toggle-on", state.showPeakShade);
+  document.getElementById("btnTogglePeakRt").classList.toggle("btn-toggle-on", state.showPeakRt);
+  document.getElementById("btnTogglePeakPct").classList.toggle("btn-toggle-on", state.showPeakPct);
+}
+
 function refreshAll() {
   renderSidebar();
   renderBanner();
+  syncPeakToggleBtns();
   const bgBtn = document.getElementById("btnClearBg");
   if (state.bgRange) {
-    bgBtn.textContent = `BG ${state.bgRange.start.toFixed(2)}–${state.bgRange.end.toFixed(2)}m ✕`;
+    bgBtn.textContent = `BG ${state.bgRange.start.toFixed(2)}–${state.bgRange.end.toFixed(2)} min. ✕`;
     bgBtn.classList.remove("hidden");
   } else bgBtn.classList.add("hidden");
 
@@ -2100,7 +2157,8 @@ function refreshAll() {
 // === ACTIONS ===
 window.selectRun = (id) => {
   state.activeRunId = id;
-  state.zoomX = null; state.specZoomX = null; state.bgRange = null; state.manualRanges = [];
+  state.zoomX = null; state.zoomY = {}; state.specZoomX = null; state.specZoomY = null;
+  state.bgRange = null; state.manualRanges = [];
   const run = getActiveRun();
   if (run?.ms?.tic.length) {
     let mx = 0; for (let i = 1; i < run.ms.tic.length; i++) if (run.ms.tic[i] > run.ms.tic[mx]) mx = i;
@@ -2116,7 +2174,7 @@ window.deleteRun = (id) => {
     else { state.activeRunId = null; refreshAll(); }
   } else refreshAll();
 };
-window.jumpToPeak = (s, e) => { state.selectedRT = { start: s, end: e }; renderChromatogram(); renderSpectrum(); };
+window.jumpToPeak = (s, e) => { state.selectedRT = { start: s, end: e }; renderSpectrum(); };
 window.addEIC = (mz, label, tol = 0.5) => {
   if (!mz || Number.isNaN(mz)) return;
   if (!state.eicTargets.some((et) => Math.abs(et.mz - mz) < 0.05)) {
@@ -2132,7 +2190,7 @@ window.addEIC = (mz, label, tol = 0.5) => {
   else refreshAll();
   toast(t("toastEicAdded")(Number(mz).toFixed(1)));
 };
-window.removeEIC = (id) => { state.eicTargets = state.eicTargets.filter((et) => et.id !== id); refreshAll(); };
+window.removeEIC = (id) => { state.eicTargets = state.eicTargets.filter((et) => et.id !== id); delete state.zoomY.EIC; refreshAll(); };
 window.updateManualLabel = (idx, val) => { if (state.manualRanges[idx]) state.manualRanges[idx].label = val; renderPeaks(); };
 window.deleteManual = (idx) => { state.manualRanges.splice(idx, 1); refreshAll(); };
 window.toggleCompareRun = (id) => {
@@ -2149,8 +2207,7 @@ function switchTab(tab) {
 }
 
 function renderCompoundResults() {
-  const cr = state.compResult;
-  if (!cr) return;
+  const cr = state.compResult; if (!cr) return;
   document.getElementById("compResults").classList.remove("hidden");
   document.getElementById("compResTitle").textContent = cr.name;
   document.getElementById("compResProps").textContent =
@@ -2164,7 +2221,7 @@ function renderCompoundResults() {
       <td class="mono">${a.mzEx.toFixed(2)}</td>
       <td class="mono" style="color:#64748b;">${a.mzAv.toFixed(2)}</td>
       <td style="white-space:nowrap;">${a.detected ? `<span class="badge badge-green">${t("detectedTxt")} (${a.pct.toFixed(1)}%)</span>` : `<span style="color:#94a3b8;font-size:11px;">${t("notDetectedTxt")}</span>`}</td>
-      <td class="mono" style="white-space:nowrap;">${a.bestRt !== null ? a.bestRt.toFixed(2) + "m" : "-"}</td>
+      <td class="mono" style="white-space:nowrap;">${a.bestRt !== null ? a.bestRt.toFixed(2) + " min." : "-"}</td>
       <td class="mono">${Math.round(a.maxI).toLocaleString()}</td>
       <td style="text-align:right;white-space:nowrap;">
         <button class="btn btn-sm btn-rose" onclick="addEIC(${a.mzEx.toFixed(2)}, '${cr.name.replace(/'/g, "")} ${a.adduct}', ${cr.tol})">+ EIC</button>
@@ -2218,14 +2275,8 @@ function runCompoundAnalysis(customQuery, customName) {
       sel.value = best.adduct;
       document.getElementById("inIsoRt").value = best.bestRt !== null ? best.bestRt.toFixed(3) : "";
       window.triggerIso(best.adduct, best.bestRt);
-    } else {
-      state.isoResult = null;
-      renderIsotopeUI();
-    }
-  } catch (e) {
-    errEl.textContent = e.message;
-    errEl.classList.remove("hidden");
-  }
+    } else { state.isoResult = null; renderIsotopeUI(); }
+  } catch (e) { errEl.textContent = e.message; errEl.classList.remove("hidden"); }
 }
 
 window.triggerIso = (adductName, rtVal) => {
@@ -2241,22 +2292,33 @@ window.triggerIso = (adductName, rtVal) => {
 // === CANVAS INTERACTIONS ===
 function initCanvasInteractions() {
   const cCanvas = document.getElementById("chromCanvas"), cTip = document.getElementById("chromTip");
-  let dragging = false, startPx = 0, curPx = 0;
+  let dragging = false, startPx = 0, startPy = 0, curPx = 0, curPy = 0, startPanel = null;
 
   cCanvas.addEventListener("mousedown", (e) => {
     if (!lastChromGeom) return;
     const rect = cCanvas.getBoundingClientRect();
-    startPx = e.clientX - rect.left; curPx = startPx;
-    if (startPx >= lastChromGeom.padL && startPx <= lastChromGeom.padL + lastChromGeom.plotW) dragging = true;
+    startPx = e.clientX - rect.left; startPy = e.clientY - rect.top;
+    curPx = startPx; curPy = startPy;
+    if (startPx >= lastChromGeom.padL && startPx <= lastChromGeom.padL + lastChromGeom.plotW) {
+      startPanel = lastChromGeom.panelGeoms.find((pg) => startPy >= pg.top && startPy <= pg.bot) || null;
+      dragging = true;
+    }
   });
+
   window.addEventListener("mousemove", (e) => {
     if (!lastChromGeom) return;
     const rect = cCanvas.getBoundingClientRect();
     const mx = e.clientX - rect.left, my = e.clientY - rect.top;
-    if (dragging) { curPx = mx; renderChromatogram({ x0: startPx, x1: curPx }); return; }
+    if (dragging) {
+      curPx = mx; curPy = my;
+      renderChromatogram({ x0: startPx, y0: startPy, x1: curPx, y1: curPy, panel: startPanel });
+      return;
+    }
     if (mx >= lastChromGeom.padL && mx <= lastChromGeom.padL + lastChromGeom.plotW && my >= lastChromGeom.padT && my <= lastChromGeom.fullBot) {
+      state.hoverChromX = mx;
+      renderChromatogram();
       const rt = lastChromGeom.pxToX(mx);
-      const lines = [`<strong>RT: ${rt.toFixed(3)} min</strong>`];
+      const lines = [`<strong>RT: ${rt.toFixed(3)} min.</strong>`];
       if (lastChromGeom.uvProc && lastChromGeom.run.uv) {
         const uRt = lastChromGeom.run.uv.rt;
         const idx = Math.min(uRt.length - 1, Math.max(0, Math.round((rt - uRt[0]) / Math.max(1e-6, uRt[uRt.length - 1] - uRt[0]) * (uRt.length - 1))));
@@ -2270,45 +2332,90 @@ function initCanvasInteractions() {
       cTip.innerHTML = lines.join("<br>"); cTip.style.display = "block";
       cTip.style.left = Math.min(rect.width - 150, mx + 12) + "px";
       cTip.style.top = Math.max(8, my - 24) + "px";
-    } else cTip.style.display = "none";
+    } else if (state.hoverChromX !== null) {
+      state.hoverChromX = null;
+      cTip.style.display = "none";
+      renderChromatogram();
+    }
   });
+
   window.addEventListener("mouseup", () => {
     if (!dragging || !lastChromGeom) return;
     dragging = false;
-    if (Math.abs(curPx - startPx) < 5) {
-      state.selectedRT = { start: lastChromGeom.pxToX(startPx), end: null };
-      renderChromatogram(); renderSpectrum();
+    const dx = Math.abs(curPx - startPx), dy = Math.abs(curPy - startPy);
+
+    if (dx < 5 && dy < 5) {
+      // Single click ONLY triggers MS spectrum when in 'spectrum' ("MS 구간 선택") mode!
+      if (state.dragTool === "spectrum") {
+        state.selectedRT = { start: lastChromGeom.pxToX(startPx), end: null };
+        renderSpectrum();
+      }
+      // Clear cursor highlight after click so no dashed line stays pinned
+      state.hoverChromX = null;
+      renderChromatogram();
     } else {
       const a = Math.max(lastChromGeom.x0, Math.min(lastChromGeom.pxToX(startPx), lastChromGeom.pxToX(curPx)));
       const b = Math.min(lastChromGeom.x1, Math.max(lastChromGeom.pxToX(startPx), lastChromGeom.pxToX(curPx)));
-      if (b - a > 0.01) {
-        if (state.dragTool === "zoom") { state.zoomX = [a, b]; renderChromatogram(); }
-        else if (state.dragTool === "spectrum") { state.selectedRT = { start: a, end: b }; renderChromatogram(); renderSpectrum(); }
-        else if (state.dragTool === "background") { state.bgRange = { start: a, end: b }; refreshAll(); toast(t("toastBgSet")(a.toFixed(2), b.toFixed(2))); }
-        else if (state.dragTool === "manual_peak") {
+
+      if (state.dragTool === "zoom") {
+        if (b - a > 0.005) state.zoomX = [a, b];
+        if (startPanel && dy >= 8) {
+          const pyTop = Math.max(startPanel.top, Math.min(startPy, curPy));
+          const pyBot = Math.min(startPanel.bot, Math.max(startPy, curPy));
+          if (pyBot - pyTop >= 8) {
+            const yHi = startPanel.pxToY(pyTop);
+            const yLo = startPanel.pxToY(pyBot);
+            if (yHi > yLo) state.zoomY[startPanel.pType] = [yLo, yHi];
+          }
+        }
+        renderChromatogram();
+      } else if (b - a > 0.01) {
+        if (state.dragTool === "spectrum") {
+          state.selectedRT = { start: a, end: b };
+          state.hoverChromX = null;
+          renderChromatogram();
+          renderSpectrum();
+        } else if (state.dragTool === "background") {
+          state.bgRange = { start: a, end: b };
+          refreshAll();
+          toast(t("toastBgSet")(a.toFixed(2), b.toFixed(2)));
+        } else if (state.dragTool === "manual_peak") {
           state.peakMode = "manual"; document.getElementById("btnPeakManual").click();
           state.manualRanges.push({ id: "m_" + Date.now(), label: `Peak ${state.manualRanges.length + 1}`, rt_start: +a.toFixed(3), rt_end: +b.toFixed(3) });
-          refreshAll(); toast(t("toastManualAdd")(a.toFixed(2), b.toFixed(2)));
+          refreshAll();
+          toast(t("toastManualAdd")(a.toFixed(2), b.toFixed(2)));
         }
       } else renderChromatogram();
     }
+    startPanel = null;
   });
-  cCanvas.addEventListener("dblclick", () => { state.zoomX = null; renderChromatogram(); });
-  cCanvas.addEventListener("mouseleave", () => { cTip.style.display = "none"; });
 
+  cCanvas.addEventListener("dblclick", () => { state.zoomX = null; state.zoomY = {}; renderChromatogram(); });
+  cCanvas.addEventListener("mouseleave", () => { state.hoverChromX = null; cTip.style.display = "none"; if (!dragging) renderChromatogram(); });
+
+  // Spectrum hover crosshair + click-to-EIC + 2D XY rectangular zoom
   const sCanvas = document.getElementById("specCanvas"), sTip = document.getElementById("specTip");
-  let sDrag = false, sStart = 0, sCur = 0;
+  let sDrag = false, sStartX = 0, sStartY = 0, sCurX = 0, sCurY = 0;
+
   sCanvas.addEventListener("mousedown", (e) => {
     if (!lastSpecGeom) return;
     const rect = sCanvas.getBoundingClientRect();
-    sStart = e.clientX - rect.left; sCur = sStart; sDrag = true;
+    sStartX = e.clientX - rect.left; sStartY = e.clientY - rect.top;
+    sCurX = sStartX; sCurY = sStartY;
+    if (sStartX >= lastSpecGeom.padL && sStartX <= lastSpecGeom.padL + lastSpecGeom.plotW) sDrag = true;
   });
   sCanvas.addEventListener("mousemove", (e) => {
     if (!lastSpecGeom || !lastSpecData) return;
     const rect = sCanvas.getBoundingClientRect();
     const mx = e.clientX - rect.left, my = e.clientY - rect.top;
-    if (sDrag) { sCur = mx; return; }
+    if (sDrag) {
+      sCurX = mx; sCurY = my;
+      renderSpectrum({ x0: sStartX, y0: sStartY, x1: sCurX, y1: sCurY });
+      return;
+    }
     if (mx >= lastSpecGeom.padL && mx <= lastSpecGeom.padL + lastSpecGeom.plotW && my >= lastSpecGeom.padT && my <= lastSpecGeom.padT + lastSpecGeom.plotH) {
+      state.hoverSpecX = mx;
+      renderSpectrum();
       const m = lastSpecGeom.pxToX(mx);
       let best = -1, bd = Infinity;
       for (let i = 0; i < lastSpecData.mz.length; i++) { const d = Math.abs(lastSpecData.mz[i] - m); if (d < bd) { bd = d; best = i; } }
@@ -2318,13 +2425,16 @@ function initCanvasInteractions() {
         sTip.style.left = Math.min(rect.width - 130, mx + 12) + "px";
         sTip.style.top = Math.max(8, my - 24) + "px";
       } else sTip.style.display = "none";
-    } else sTip.style.display = "none";
+    } else if (state.hoverSpecX !== null) {
+      state.hoverSpecX = null; sTip.style.display = "none"; renderSpectrum();
+    }
   });
-  sCanvas.addEventListener("mouseup", () => {
+  window.addEventListener("mouseup", () => {
     if (!sDrag || !lastSpecGeom || !lastSpecData) return;
     sDrag = false;
-    if (Math.abs(sCur - sStart) < 5) {
-      const m = lastSpecGeom.pxToX(sStart);
+    const dx = Math.abs(sCurX - sStartX), dy = Math.abs(sCurY - sStartY);
+    if (dx < 5 && dy < 5) {
+      const m = lastSpecGeom.pxToX(sStartX);
       let best = -1, bd = Infinity;
       for (let i = 0; i < lastSpecData.mz.length; i++) { const d = Math.abs(lastSpecData.mz[i] - m); if (d < bd) { bd = d; best = i; } }
       if (best >= 0) {
@@ -2333,14 +2443,25 @@ function initCanvasInteractions() {
         btn.textContent = `+ m/z ${state.clickedMz.toFixed(1)} EIC`;
         btn.classList.remove("hidden");
       }
+      state.hoverSpecX = null;
+      renderSpectrum();
     } else {
-      const a = Math.min(lastSpecGeom.pxToX(sStart), lastSpecGeom.pxToX(sCur));
-      const b = Math.max(lastSpecGeom.pxToX(sStart), lastSpecGeom.pxToX(sCur));
-      if (b - a > 5) { state.specZoomX = [a, b]; renderSpectrum(); }
+      const a = Math.max(lastSpecGeom.x0, Math.min(lastSpecGeom.pxToX(sStartX), lastSpecGeom.pxToX(sCurX)));
+      const b = Math.min(lastSpecGeom.x1, Math.max(lastSpecGeom.pxToX(sStartX), lastSpecGeom.pxToX(sCurX)));
+      if (b - a > 1.5) state.specZoomX = [a, b];
+      if (dy >= 8) {
+        const pyTop = Math.max(lastSpecGeom.padT, Math.min(sStartY, sCurY));
+        const pyBot = Math.min(lastSpecGeom.padT + lastSpecGeom.plotH, Math.max(sStartY, sCurY));
+        if (pyBot - pyTop >= 8) {
+          const yHi = lastSpecGeom.pxToY(pyTop), yLo = Math.max(0, lastSpecGeom.pxToY(pyBot));
+          if (yHi > yLo) state.specZoomY = [yLo, yHi];
+        }
+      }
+      renderSpectrum();
     }
   });
-  sCanvas.addEventListener("dblclick", () => { state.specZoomX = null; renderSpectrum(); });
-  sCanvas.addEventListener("mouseleave", () => { sTip.style.display = "none"; });
+  sCanvas.addEventListener("dblclick", () => { state.specZoomX = null; state.specZoomY = null; renderSpectrum(); });
+  sCanvas.addEventListener("mouseleave", () => { state.hoverSpecX = null; sTip.style.display = "none"; if (!sDrag) renderSpectrum(); });
 
   // Window drag-and-drop for .zip files
   const overlay = document.getElementById("dropOverlay");
@@ -2357,7 +2478,7 @@ function initCanvasInteractions() {
 // === EXPORTS ===
 function exportCSV() {
   const run = getActiveRun(); if (!run) return;
-  const rows = [["Sample", "Peak #", "Label", "RT (min)", "RT Start", "RT End", "Height", "Area", "Area %", "Base Peak m/z"]];
+  const rows = [["Run", "Peak #", "Label", "RT (min.)", "RT Start", "RT End", "Height", "Area", "Area %", "Base Peak m/z"]];
   lastPeaks.forEach((p) => rows.push([run.metadata.sample_name, p.peak_no, p.label, p.rt, p.rt_start, p.rt_end, p.height, p.area, p.area_pct, p.base_peak_mz ?? ""]));
   const csv = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
   downloadBlob(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }), `${run.metadata.sample_name}_peaks.csv`);
@@ -2374,10 +2495,17 @@ function exportReportHTML() {
   <p style="color:#64748b">Instrument: ${m.instrument} | Method: ${m.method_name} | Acquired: ${m.acquired_at} | Solvents: ${m.solvent_a} / ${m.solvent_b} (${m.flow_ml_min} mL/min)</p>
   <h2>Chromatogram</h2><img src="${imgUrl}" />
   <h2>Mass Spectrum</h2><img src="${specUrl}" />
-  <h2>Peak Table (Area %)</h2><table><thead><tr><th>#</th><th>Label</th><th>RT (min)</th><th>Range</th><th>Area</th><th>Area %</th><th>Base m/z</th></tr></thead>
-  <tbody>${lastPeaks.map((p) => `<tr><td>${p.peak_no}</td><td>${p.label}</td><td>${p.rt.toFixed(3)}</td><td>${p.rt_start.toFixed(2)}–${p.rt_end.toFixed(2)}</td><td>${p.area.toFixed(2)}</td><td><strong>${p.area_pct.toFixed(2)}%</strong></td><td>${p.base_peak_mz ?? "-"}</td></tr>`).join("")}</tbody></table></body></html>`;
+  <h2>Peak Table (Area %)</h2><table><thead><tr><th>#</th><th>Label</th><th>RT (min.)</th><th>Range</th><th>Area</th><th>Area %</th><th>Base m/z</th></tr></thead>
+  <tbody>${lastPeaks.map((p) => `<tr><td>${p.peak_no}</td><td>${p.label}</td><td>${p.rt.toFixed(3)} min.</td><td>${p.rt_start.toFixed(2)}–${p.rt_end.toFixed(2)} min.</td><td>${p.area.toFixed(2)}</td><td><strong>${p.area_pct.toFixed(2)}%</strong></td><td>${p.base_peak_mz ?? "-"}</td></tr>`).join("")}</tbody></table></body></html>`;
   downloadBlob(new Blob([html], { type: "text/html;charset=utf-8" }), `${m.sample_name}_report.html`);
   toast(t("toastHtml"));
+}
+function exportChromPng() {
+  const a = document.createElement("a");
+  a.href = document.getElementById("chromCanvas").toDataURL("image/png");
+  a.download = `${getActiveRun()?.metadata.sample_name || "lcms"}_chromatogram.png`;
+  a.click();
+  toast(t("toastPng"));
 }
 function downloadBlob(blob, name) {
   const url = URL.createObjectURL(blob), a = document.createElement("a");
@@ -2408,11 +2536,30 @@ async function handleUploadFiles(fileList) {
   } catch (err) { toast(err.message || "Parse error", true); }
 }
 
+// === DROPDOWN HELPER ===
+function wireDropdown(btnId, menuId) {
+  const btn = document.getElementById(btnId), menu = document.getElementById(menuId);
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const isHidden = menu.classList.contains("hidden");
+    document.querySelectorAll(".dropdown-menu").forEach((m) => m.classList.add("hidden"));
+    if (isHidden) menu.classList.remove("hidden");
+  });
+  menu.addEventListener("click", () => menu.classList.add("hidden"));
+}
+
 // === BOOTSTRAP ===
 async function boot() {
   document.getElementById("btnLangKo").onclick = () => applyLanguage("ko");
   document.getElementById("btnLangEn").onclick = () => applyLanguage("en");
   document.querySelectorAll(".tab-btn").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+
+  // Dropdowns (Upload & Export)
+  wireDropdown("btnUploadMenu", "uploadMenuList");
+  wireDropdown("btnExportMenu", "exportMenuList");
+  window.addEventListener("click", () => {
+    document.querySelectorAll(".dropdown-menu").forEach((m) => m.classList.add("hidden"));
+  });
 
   document.getElementById("btnUploadZip").onclick = () => document.getElementById("zipInput").click();
   document.getElementById("btnUploadFolder").onclick = () => document.getElementById("folderInput").click();
@@ -2420,6 +2567,12 @@ async function boot() {
   document.getElementById("folderInput").onchange = (e) => { handleUploadFiles(e.target.files); e.target.value = ""; };
   document.getElementById("btnExportCsv").onclick = exportCSV;
   document.getElementById("btnExportHtml").onclick = exportReportHTML;
+  document.getElementById("btnExportPng").onclick = exportChromPng;
+
+  // Peak overlay toggles
+  document.getElementById("btnTogglePeakShade").onclick = () => { state.showPeakShade = !state.showPeakShade; syncPeakToggleBtns(); renderChromatogram(); };
+  document.getElementById("btnTogglePeakRt").onclick = () => { state.showPeakRt = !state.showPeakRt; syncPeakToggleBtns(); renderChromatogram(); };
+  document.getElementById("btnTogglePeakPct").onclick = () => { state.showPeakPct = !state.showPeakPct; syncPeakToggleBtns(); renderChromatogram(); };
 
   document.getElementById("chkUV").onchange = (e) => { state.showUV = e.target.checked; renderChromatogram(); };
   document.getElementById("chkTIC").onchange = (e) => { state.showTIC = e.target.checked; renderChromatogram(); };
@@ -2452,18 +2605,12 @@ async function boot() {
       });
     };
   });
-  document.getElementById("btnResetZoom").onclick = () => { state.zoomX = null; renderChromatogram(); };
+  document.getElementById("btnResetZoom").onclick = () => { state.zoomX = null; state.zoomY = {}; renderChromatogram(); };
   document.getElementById("btnClearBg").onclick = () => { state.bgRange = null; refreshAll(); };
-  document.getElementById("btnSaveChromPng").onclick = () => {
-    const a = document.createElement("a");
-    a.href = document.getElementById("chromCanvas").toDataURL("image/png");
-    a.download = `${getActiveRun()?.metadata.sample_name || "lcms"}_chromatogram.png`;
-    a.click();
-  };
 
-  document.getElementById("btnSpecRel").onclick = () => { state.specRel = true; document.getElementById("btnSpecRel").className = "btn btn-sm btn-dark"; document.getElementById("btnSpecAbs").className = "btn btn-sm"; renderSpectrum(); };
-  document.getElementById("btnSpecAbs").onclick = () => { state.specRel = false; document.getElementById("btnSpecAbs").className = "btn btn-sm btn-dark"; document.getElementById("btnSpecRel").className = "btn btn-sm"; renderSpectrum(); };
-  document.getElementById("btnResetSpecZoom").onclick = () => { state.specZoomX = null; renderSpectrum(); };
+  document.getElementById("btnSpecRel").onclick = () => { state.specRel = true; state.specZoomY = null; document.getElementById("btnSpecRel").className = "btn btn-sm btn-dark"; document.getElementById("btnSpecAbs").className = "btn btn-sm"; renderSpectrum(); };
+  document.getElementById("btnSpecAbs").onclick = () => { state.specRel = false; state.specZoomY = null; document.getElementById("btnSpecAbs").className = "btn btn-sm btn-dark"; document.getElementById("btnSpecRel").className = "btn btn-sm"; renderSpectrum(); };
+  document.getElementById("btnResetSpecZoom").onclick = () => { state.specZoomX = null; state.specZoomY = null; renderSpectrum(); };
   document.getElementById("btnClickedMzEic").onclick = () => { if (state.clickedMz) window.addEIC(state.clickedMz, `m/z ${state.clickedMz.toFixed(1)}`); };
 
   document.getElementById("btnPeakAuto").onclick = () => {
