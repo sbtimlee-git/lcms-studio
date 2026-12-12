@@ -352,15 +352,7 @@ export default function App() {
             <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-600 to-teal-600 flex items-center justify-center text-white shadow-xs">
               <Activity className="w-4.5 h-4.5" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-sm font-bold tracking-tight text-slate-900">LCMS Studio</span>
-                <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200">
-                  Agilent .D
-                </span>
-              </div>
-              <div className="text-[11px] text-slate-500">UV · TIC · EIC · Adduct · Isotope · Reaction Workbench</div>
-            </div>
+            <span className="text-sm font-bold tracking-tight text-slate-900">LCMS Studio</span>
           </div>
 
           {/* Navigation Tabs */}
