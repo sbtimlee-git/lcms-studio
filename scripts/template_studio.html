@@ -85,13 +85,16 @@
   .btn-sm { padding: 4px 8px; font-size: 11px; border-radius: 5px; }
   .btn-toggle-on { background: #eff6ff; color: #1d4ed8; border-color: #93c5fd; }
 
-  /* Dropdown menus */
+  /* Dropdown menus (hover-and-flyout) */
   .dropdown { position: relative; display: inline-block; }
   .dropdown-menu {
     position: absolute; top: calc(100% + 5px); right: 0; min-width: 185px;
     background: #fff; border: 1px solid var(--border); border-radius: 8px;
     box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12); padding: 4px; z-index: 60;
     display: flex; flex-direction: column; gap: 2px;
+  }
+  .dropdown-menu::before {
+    content: ""; position: absolute; top: -8px; left: 0; right: 0; height: 8px;
   }
   .dropdown-menu.dropdown-left { right: auto; left: 0; min-width: 165px; }
   .dropdown-item {
@@ -330,7 +333,10 @@
     </div>
 
     <div style="border-top:1px solid var(--border);padding-top:12px;">
-      <div class="sec-title" data-i18n="secEic"></div>
+      <div class="sec-title">
+        <span data-i18n="secEic"></span>
+        <button class="btn btn-sm hidden" id="btnClearEics" type="button" style="padding:1px 6px;font-size:10px;color:var(--rose);border-color:#fecdd3;background:#fff1f2;text-transform:none;" data-i18n="btnClearEics"></button>
+      </div>
       <div style="display:flex;gap:4px;">
         <input type="text" id="inEicMz" style="flex:1;min-width:0;" class="mono" />
         <input type="number" id="inEicTol" value="0.5" step="0.1" min="0.1" max="3" style="width:52px;" class="mono" />
@@ -397,6 +403,7 @@
           <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
             <span style="font-size:11px;font-weight:700;color:var(--muted);margin-right:2px;" data-i18n="lblPeakOverlay"></span>
             <button class="btn btn-sm btn-toggle-on" id="btnTogglePeakShade" type="button" data-i18n="togglePeakShade"></button>
+            <button class="btn btn-sm btn-toggle-on" id="btnTogglePeakName" type="button" data-i18n="togglePeakName"></button>
             <button class="btn btn-sm btn-toggle-on" id="btnTogglePeakRt" type="button" data-i18n="togglePeakRt"></button>
             <button class="btn btn-sm btn-toggle-on" id="btnTogglePeakPct" type="button" data-i18n="togglePeakPct"></button>
           </div>
@@ -666,6 +673,7 @@ const I18N = {
     lblDelay: "UV ↔ MS 지연 보정",
     lblSmooth: "Smoothing",
     secEic: "EIC 추출 (m/z ± Da)",
+    btnClearEics: "전체 제거",
     phEicMz: "m/z (예: 198.98)",
     eicEmptyHint: "스펙트럼 이온이나 Adduct를 클릭하면 EIC가 추가됩니다.",
     privacyNote: "🔒 100% 브라우저 로컬 처리 — 업로드한 LC-MS 데이터는 어떤 서버로도 전송되지 않습니다.",
@@ -686,6 +694,7 @@ const I18N = {
     hintRemovePeak: "선택 제거 모드: 제거할 피크 영역을 클릭하거나 드래그하세요.",
     lblPeakOverlay: "피크 표기:",
     togglePeakShade: "피크 영역",
+    togglePeakName: "피크 이름",
     togglePeakRt: "시간 (min.)",
     togglePeakPct: "% 표기",
     zoomHint: "줌 모드: 직사각형 드래그로 XY 영역 확대",
@@ -750,6 +759,7 @@ const I18N = {
     noGrad: "그래디언트 정보 없음",
     noAcq: "(acq.txt 없음)",
     toastEicAdded: (mz) => `EIC 추가됨: m/z ${mz}`,
+    toastClearedEics: "모든 EIC를 제거했습니다.",
     toastBgSet: (a, b) => `배경 차감 구간 설정 (${a}–${b} min.)`,
     toastAutoInt: (n) => `자동 적분 완료 (${n}개 피크)`,
     toastManualAdd: (a, b) => `수동 적분 추가됨 (${a}–${b} min.)`,
@@ -789,6 +799,7 @@ const I18N = {
     lblDelay: "UV ↔ MS Delay Align",
     lblSmooth: "Smoothing",
     secEic: "Extract EIC (m/z ± Da)",
+    btnClearEics: "Clear All",
     phEicMz: "m/z (e.g. 198.98)",
     eicEmptyHint: "Click any spectrum ion or target adduct to add an EIC trace.",
     privacyNote: "🔒 100% Local in Browser — Your LC-MS data never leaves your computer.",
@@ -809,6 +820,7 @@ const I18N = {
     hintRemovePeak: "Remove Selected: click or drag across integrated peak(s) to remove them.",
     lblPeakOverlay: "Peak Display:",
     togglePeakShade: "Peak Area",
+    togglePeakName: "Peak Name",
     togglePeakRt: "RT (min.)",
     togglePeakPct: "% Label",
     zoomHint: "Zoom mode: drag a rectangle to zoom XY",
@@ -873,6 +885,7 @@ const I18N = {
     noGrad: "No gradient timetable recorded",
     noAcq: "(No acq.txt)",
     toastEicAdded: (mz) => `Added EIC: m/z ${mz}`,
+    toastClearedEics: "Cleared all EIC traces.",
     toastBgSet: (a, b) => `Background window set (${a}–${b} min.)`,
     toastAutoInt: (n) => `Auto-integrated ${n} peak(s).`,
     toastManualAdd: (a, b) => `Added manual peak (${a}–${b} min.)`,
@@ -943,7 +956,7 @@ const state = {
   compareIds: [],
   activeTab: "analyze",
   showUV: true, showTIC: true, showBPC: false, showBL: false,
-  showPeakShade: true, showPeakRt: true, showPeakPct: true,
+  showPeakShade: true, showPeakName: true, showPeakRt: true, showPeakPct: true,
   baselineCorrect: true,
   msDelayMin: 0.05,
   smoothWindow: 0,
@@ -1646,12 +1659,12 @@ function renderChromatogram(dragBox = null) {
     }
     ctx.restore();
   };
-  const rangeY = (rtArr, yArr) => {
+  const rangeY = (rtArr, yArr, head = 1.14) => {
     let mn = Infinity, mx = -Infinity;
     for (let i = 0; i < rtArr.length; i++) if (rtArr[i] >= x0 && rtArr[i] <= x1) { if (yArr[i] < mn) mn = yArr[i]; if (yArr[i] > mx) mx = yArr[i]; }
     if (!Number.isFinite(mn)) return [0, 1];
     mn = Math.min(0, mn);
-    return [mn, mx <= mn ? mn + 1 : mx * 1.14];
+    return [mn, mx <= mn ? mn + 1 : mx * head];
   };
 
   const panelGeoms = [];
@@ -1660,7 +1673,10 @@ function renderChromatogram(dragBox = null) {
     const top = padT + pIdx * (panelH + gap), bot = top + panelH;
     let yMin = 0, yMax = 1, yTitle = "", legendItems = [];
     if (pType === "UV" && uvProc) {
-      [yMin, yMax] = rangeY(run.uv.rt, uvProc.y);
+      const hasMeta = state.showPeakRt || state.showPeakPct;
+      const neededPx = (state.showPeakName && hasMeta) ? 34 : (state.showPeakName || hasMeta) ? 20 : 12;
+      const uvHead = panelH > neededPx + 24 ? panelH / (panelH - neededPx) : 1.38;
+      [yMin, yMax] = rangeY(run.uv.rt, uvProc.y, uvHead);
       yTitle = `UV ${run.uv.wavelength || ""}nm (${run.uv.units})`;
       legendItems.push({ label: run.uv.label, color: "#2563eb" });
     } else if (pType === "MS") {
@@ -1716,15 +1732,36 @@ function renderChromatogram(dragBox = null) {
           ctx.fillStyle = "rgba(37, 99, 235, 0.09)";
           ctx.fillRect(px0, top, px1 - px0, panelH);
         }
-        if ((state.showPeakRt || state.showPeakPct) && allowed.has(p.peak_no) && p.rt >= x0 && p.rt <= x1) {
-          const parts = [];
-          if (state.showPeakRt) parts.push(`${p.rt.toFixed(2)} min.`);
-          if (state.showPeakPct) parts.push(`(${p.area_pct.toFixed(1)}%)`);
-          const labelTxt = parts.join(" ");
+        const nameTxt = (p.label || "").trim();
+        const showName = state.showPeakName && nameTxt.length > 0;
+        const parts = [];
+        if (state.showPeakRt) parts.push(`${p.rt.toFixed(2)} min.`);
+        if (state.showPeakPct) parts.push(`(${p.area_pct.toFixed(1)}%)`);
+        const metaTxt = parts.join(" ");
+        if ((showName || metaTxt) && allowed.has(p.peak_no) && p.rt >= x0 && p.rt <= x1) {
           const px = xToPx(p.rt);
-          const py = Math.max(top + 15, Math.min(bot - 6, yToPx(p.height) - 6));
-          ctx.fillStyle = "#1e293b"; ctx.font = "600 9.5px ui-monospace, monospace"; ctx.textAlign = "center";
-          ctx.fillText(labelTxt, px, py);
+          const basePy = yToPx(p.height) - 6;
+          ctx.textAlign = "center";
+          if (showName && metaTxt) {
+            const metaPy = Math.max(top + 26, Math.min(bot - 6, basePy));
+            const namePy = metaPy - 12;
+            ctx.fillStyle = "#1d4ed8";
+            ctx.font = "700 10px -apple-system, BlinkMacSystemFont, sans-serif";
+            ctx.fillText(nameTxt, px, namePy);
+            ctx.fillStyle = "#1e293b";
+            ctx.font = "600 9.5px ui-monospace, monospace";
+            ctx.fillText(metaTxt, px, metaPy);
+          } else if (showName) {
+            const namePy = Math.max(top + 15, Math.min(bot - 6, basePy));
+            ctx.fillStyle = "#1d4ed8";
+            ctx.font = "700 10px -apple-system, BlinkMacSystemFont, sans-serif";
+            ctx.fillText(nameTxt, px, namePy);
+          } else {
+            const metaPy = Math.max(top + 15, Math.min(bot - 6, basePy));
+            ctx.fillStyle = "#1e293b";
+            ctx.font = "600 9.5px ui-monospace, monospace";
+            ctx.fillText(metaTxt, px, metaPy);
+          }
         }
       }
       ctx.restore();
@@ -1943,7 +1980,7 @@ function renderPeaks() {
       <td style="color:#64748b;">${p.peak_no}</td>
       <td onclick="event.stopPropagation()">
         <div style="display:flex;align-items:center;gap:4px;">
-          <input type="text" value="${p.label.replace(/"/g, '&quot;')}" style="width:78px;padding:2px 5px;" onchange="updatePeakLabel('${p.id}', this.value)" />
+          <input type="text" value="${p.label.replace(/"/g, '&quot;')}" style="width:78px;padding:2px 5px;" oninput="updatePeakLabel('${p.id}', this.value)" />
           ${p.source === "manual" ? `<span class="badge" style="font-size:9px;padding:1px 4px;">${t("tagManual")}</span>` : ""}
         </div>
       </td>
@@ -2195,6 +2232,8 @@ function renderSidebar() {
 
   const eicEl = document.getElementById("eicChips");
   document.getElementById("eicEmptyHint").classList.toggle("hidden", state.eicTargets.length > 0);
+  const clearEicBtn = document.getElementById("btnClearEics");
+  if (clearEicBtn) clearEicBtn.classList.toggle("hidden", state.eicTargets.length === 0);
   eicEl.innerHTML = state.eicTargets.map((et) =>
     `<span class="chip mono" style="border-color:${et.color}66;color:${et.color};">
       <span style="width:7px;height:7px;border-radius:50%;background:${et.color};display:inline-block;"></span>
@@ -2217,6 +2256,7 @@ function renderBanner() {
 
 function syncPeakToggleBtns() {
   document.getElementById("btnTogglePeakShade").classList.toggle("btn-toggle-on", state.showPeakShade);
+  document.getElementById("btnTogglePeakName").classList.toggle("btn-toggle-on", state.showPeakName);
   document.getElementById("btnTogglePeakRt").classList.toggle("btn-toggle-on", state.showPeakRt);
   document.getElementById("btnTogglePeakPct").classList.toggle("btn-toggle-on", state.showPeakPct);
 }
@@ -2318,7 +2358,8 @@ window.removeEIC = (id) => { state.eicTargets = state.eicTargets.filter((et) => 
 window.updatePeakLabel = (id, val) => {
   const item = state.peakRanges.find((r) => r.id === id);
   if (item) item.label = val;
-  renderPeaks();
+  const pk = lastPeaks.find((p) => p.id === id);
+  if (pk) pk.label = val;
   renderChromatogram();
 };
 window.deletePeakById = (id) => {
@@ -2700,16 +2741,32 @@ async function handleUploadFiles(fileList) {
   } catch (err) { toast(err.message || "Parse error", true); }
 }
 
-// === DROPDOWN HELPER ===
+// === DROPDOWN HELPER (HOVER & FLYOUT) ===
 function wireDropdown(btnId, menuId) {
   const btn = document.getElementById(btnId), menu = document.getElementById(menuId);
+  const wrap = btn.closest(".dropdown");
+  let closeTimer = null;
+  const openMenu = () => {
+    if (closeTimer) { clearTimeout(closeTimer); closeTimer = null; }
+    document.querySelectorAll(".dropdown-menu").forEach((m) => { if (m !== menu) m.classList.add("hidden"); });
+    menu.classList.remove("hidden");
+  };
+  const scheduleClose = () => {
+    if (closeTimer) clearTimeout(closeTimer);
+    closeTimer = setTimeout(() => { menu.classList.add("hidden"); closeTimer = null; }, 110);
+  };
+  if (wrap) {
+    wrap.addEventListener("mouseenter", openMenu);
+    wrap.addEventListener("mouseleave", scheduleClose);
+  }
   btn.addEventListener("click", (e) => {
     e.stopPropagation();
-    const isHidden = menu.classList.contains("hidden");
-    document.querySelectorAll(".dropdown-menu").forEach((m) => m.classList.add("hidden"));
-    if (isHidden) menu.classList.remove("hidden");
+    openMenu();
   });
-  menu.addEventListener("click", () => menu.classList.add("hidden"));
+  menu.addEventListener("click", () => {
+    if (closeTimer) { clearTimeout(closeTimer); closeTimer = null; }
+    menu.classList.add("hidden");
+  });
 }
 
 // === BOOTSTRAP ===
@@ -2718,7 +2775,7 @@ async function boot() {
   document.getElementById("btnLangEn").onclick = () => applyLanguage("en");
   document.querySelectorAll(".tab-btn").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
 
-  // Dropdowns (Upload, Export, Integrate)
+  // Dropdowns (Upload, Export, Integrate) - hover & flyout
   wireDropdown("btnUploadMenu", "uploadMenuList");
   wireDropdown("btnExportMenu", "exportMenuList");
   wireDropdown("btnIntegrateMenu", "integrateMenuList");
@@ -2749,6 +2806,7 @@ async function boot() {
 
   // Peak overlay toggles
   document.getElementById("btnTogglePeakShade").onclick = () => { state.showPeakShade = !state.showPeakShade; syncPeakToggleBtns(); renderChromatogram(); };
+  document.getElementById("btnTogglePeakName").onclick = () => { state.showPeakName = !state.showPeakName; syncPeakToggleBtns(); renderChromatogram(); };
   document.getElementById("btnTogglePeakRt").onclick = () => { state.showPeakRt = !state.showPeakRt; syncPeakToggleBtns(); renderChromatogram(); };
   document.getElementById("btnTogglePeakPct").onclick = () => { state.showPeakPct = !state.showPeakPct; syncPeakToggleBtns(); renderChromatogram(); };
 
@@ -2774,6 +2832,12 @@ async function boot() {
   };
   document.getElementById("btnAddEic").onclick = doAddEic;
   document.getElementById("inEicMz").onkeydown = (e) => { if (e.key === "Enter") doAddEic(); };
+  document.getElementById("btnClearEics").onclick = () => {
+    state.eicTargets = [];
+    delete state.zoomY.EIC;
+    refreshAll();
+    toast(t("toastClearedEics"));
+  };
 
   document.querySelectorAll(".drag-btn").forEach((b) => {
     b.onclick = () => setDragTool(b.dataset.tool);
