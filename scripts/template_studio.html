@@ -93,6 +93,7 @@
     box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12); padding: 4px; z-index: 60;
     display: flex; flex-direction: column; gap: 2px;
   }
+  .dropdown-menu.dropdown-left { right: auto; left: 0; min-width: 165px; }
   .dropdown-item {
     border: none; background: transparent; text-align: left; width: 100%;
     padding: 7px 10px; border-radius: 6px; font-size: 12px; font-weight: 500;
@@ -121,6 +122,8 @@
     background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
     box-shadow: 0 1px 2px rgba(15,23,42,0.03); overflow: hidden;
   }
+  .card.allow-overflow { overflow: visible; }
+  .card.allow-overflow > .card-head { border-radius: 10px 10px 0 0; }
   .card-head {
     padding: 8px 12px; background: #f8fafc; border-bottom: 1px solid var(--border);
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
@@ -353,18 +356,39 @@
 
     <!-- TAB 1: ANALYZE -->
     <section id="tab-analyze" style="display:flex;flex-direction:column;gap:14px;">
-      <div class="card">
+      <div class="card allow-overflow">
         <div class="card-head">
           <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
             <span style="font-size:12px;font-weight:700;color:#334155;margin-right:4px;" data-i18n="lblDragTool"></span>
             <button class="btn btn-sm btn-dark drag-btn" data-tool="zoom" data-i18n="toolZoom"></button>
             <button class="btn btn-sm drag-btn" data-tool="spectrum" data-i18n="toolSpectrum"></button>
             <button class="btn btn-sm drag-btn" data-tool="background" data-i18n="toolBackground"></button>
-            <button class="btn btn-sm drag-btn" data-tool="manual_peak" data-i18n="toolManualPeak"></button>
+
+            <!-- Unified Integration Dropdown -->
+            <div class="dropdown" id="integrateDropdown">
+              <button class="btn btn-sm" id="btnIntegrateMenu" type="button">
+                <span id="lblIntegrateBtn" data-i18n="btnIntegrate"></span> <span style="font-size:10px;opacity:0.75;">▾</span>
+              </button>
+              <div class="dropdown-menu dropdown-left hidden" id="integrateMenuList">
+                <button class="dropdown-item" id="btnIntAuto" type="button">
+                  <span data-i18n="menuIntAuto"></span>
+                </button>
+                <button class="dropdown-item" id="btnIntManual" type="button">
+                  <span data-i18n="menuIntManual"></span>
+                </button>
+                <button class="dropdown-item" id="btnIntRemove" type="button">
+                  <span data-i18n="menuIntRemove"></span>
+                </button>
+                <button class="dropdown-item" id="btnIntClear" type="button" style="color:var(--rose);">
+                  <span data-i18n="menuIntClear"></span>
+                </button>
+              </div>
+            </div>
+
             <button class="btn btn-sm" id="btnResetZoom" data-i18n="btnResetZoom"></button>
           </div>
           <div style="display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted);">
-            <span data-i18n="chromHint"></span>
+            <span id="chromModeHint" data-i18n="chromHint"></span>
             <button class="btn btn-sm hidden" id="btnClearBg" style="background:#fef3c7;color:#92400e;border-color:#fcd34d;"></button>
           </div>
         </div>
@@ -410,10 +434,9 @@
         <!-- Peak Integration Table -->
         <div class="card" style="display:flex;flex-direction:column;">
           <div class="card-head">
-            <div class="card-title" data-i18n="titlePeaks"></div>
-            <div style="display:flex;gap:4px;">
-              <button class="btn btn-sm btn-primary" id="btnPeakAuto" data-i18n="btnAutoPeak"></button>
-              <button class="btn btn-sm" id="btnPeakManual"><span data-i18n="btnManualPeak"></span> (<span id="manualCount">0</span>)</button>
+            <div class="card-title">
+              <span data-i18n="titlePeaks"></span>
+              <span class="badge mono" id="peakCountBadge">0</span>
             </div>
           </div>
           <div id="autoPeakBar" style="padding:7px 12px;border-bottom:1px solid #f1f5f9;background:#f8fafc;display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:11px;">
@@ -428,13 +451,6 @@
               <span>min.</span>
             </label>
           </div>
-          <div id="manualPeakBar" class="hidden" style="padding:7px 12px;border-bottom:1px solid #f1f5f9;background:#eff6ff;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#1e40af;">
-            <span data-i18n="manualHint"></span>
-            <div style="display:flex;gap:4px;">
-              <button class="btn btn-sm btn-primary" id="btnEnableManualDrag" data-i18n="btnEnableDrag"></button>
-              <button class="btn btn-sm" id="btnClearManual" data-i18n="btnClear"></button>
-            </div>
-          </div>
           <div class="tbl-wrap" style="flex:1;">
             <table>
               <thead>
@@ -444,7 +460,7 @@
                   <th>RT (min.)</th>
                   <th>Area %</th>
                   <th>Base m/z</th>
-                  <th id="thManualDel" class="hidden"></th>
+                  <th style="width:28px;"></th>
                 </tr>
               </thead>
               <tbody id="peakTableBody" class="num"></tbody>
@@ -657,9 +673,17 @@ const I18N = {
     toolZoom: "줌 (XY)",
     toolSpectrum: "MS 구간 선택",
     toolBackground: "배경 차감 (BG)",
-    toolManualPeak: "수동 적분 추가",
+    btnIntegrate: "적분",
+    btnIntegrateManual: "적분 · 수동",
+    btnIntegrateRemove: "적분 · 선택 제거",
+    menuIntAuto: "자동 적분",
+    menuIntManual: "수동 적분 (추가)",
+    menuIntRemove: "선택 제거",
+    menuIntClear: "전체 제거",
     btnResetZoom: "전체 보기",
     chromHint: "MS 구간 선택 모드에서 클릭/드래그 → 스펙트럼 · 더블클릭: 줌 초기화",
+    hintManualPeak: "수동 적분 모드: 크로마토그램에서 구간을 드래그하면 기존 피크를 유지한 채 추가됩니다.",
+    hintRemovePeak: "선택 제거 모드: 제거할 피크 영역을 클릭하거나 드래그하세요.",
     lblPeakOverlay: "피크 표기:",
     togglePeakShade: "피크 영역",
     togglePeakRt: "시간 (min.)",
@@ -671,16 +695,11 @@ const I18N = {
     specEmpty: "'MS 구간 선택' 모드에서 크로마토그램을 클릭하거나 드래그하세요.",
     specNoData: "해당 구간에 MS 신호가 없습니다.",
     titlePeaks: "피크 적분 · UV 순도 (Area %)",
-    btnAutoPeak: "자동 검출",
-    btnManualPeak: "수동 구간",
     lblProminence: "민감도:",
     lblStartRt: "시작 RT:",
-    manualHint: "차트에서 '수동 적분 추가' 모드로 피크 구간을 드래그하세요.",
-    btnEnableDrag: "드래그 켜기",
-    btnClear: "초기화",
     colPeak: "피크",
-    noAutoPeaks: "검출된 피크가 없습니다. 민감도를 낮춰 보세요.",
-    noManualPeaks: "수동 적분 구간이 없습니다. 차트에서 드래그해 추가하세요.",
+    tagManual: "수동",
+    noPeaks: "적분된 피크가 없습니다. 상단 '적분 ▾' 메뉴에서 자동 적분 또는 수동 적분을 실행하세요.",
     titleCompCard: "타겟 화합물 · Adduct 자동 매칭 · 동위원소 패턴 검증",
     quickExamples: "빠른 예시:",
     lblCompName: "화합물명",
@@ -732,7 +751,10 @@ const I18N = {
     noAcq: "(acq.txt 없음)",
     toastEicAdded: (mz) => `EIC 추가됨: m/z ${mz}`,
     toastBgSet: (a, b) => `배경 차감 구간 설정 (${a}–${b} min.)`,
-    toastManualAdd: (a, b) => `수동 적분 추가 (${a}–${b} min.)`,
+    toastAutoInt: (n) => `자동 적분 완료 (${n}개 피크)`,
+    toastManualAdd: (a, b) => `수동 적분 추가됨 (${a}–${b} min.)`,
+    toastRemovedPeaks: (n) => `${n}개의 피크 적분을 제거했습니다.`,
+    toastClearedPeaks: "모든 피크 적분을 제거했습니다.",
     toastCsv: "CSV 파일을 저장했습니다.",
     toastHtml: "HTML 리포트를 저장했습니다.",
     toastPng: "PNG 이미지를 저장했습니다.",
@@ -774,9 +796,17 @@ const I18N = {
     toolZoom: "Zoom (XY)",
     toolSpectrum: "Select MS",
     toolBackground: "Subtract BG",
-    toolManualPeak: "Add Manual Peak",
+    btnIntegrate: "Integrate",
+    btnIntegrateManual: "Integrate · Add",
+    btnIntegrateRemove: "Integrate · Remove",
+    menuIntAuto: "Auto Integrate",
+    menuIntManual: "Manual Integrate (Add)",
+    menuIntRemove: "Remove Selected",
+    menuIntClear: "Clear All",
     btnResetZoom: "Reset Zoom",
     chromHint: "Use 'Select MS' to click/drag spectrum · Double-click: reset zoom",
+    hintManualPeak: "Manual Integrate: drag a range on the chromatogram to add a peak (existing peaks stay).",
+    hintRemovePeak: "Remove Selected: click or drag across integrated peak(s) to remove them.",
     lblPeakOverlay: "Peak Display:",
     togglePeakShade: "Peak Area",
     togglePeakRt: "RT (min.)",
@@ -788,16 +818,11 @@ const I18N = {
     specEmpty: "Switch to 'Select MS' mode and click or drag across a peak above.",
     specNoData: "No MS signal in the selected region.",
     titlePeaks: "Peak Integration · UV Purity (Area %)",
-    btnAutoPeak: "Auto Detect",
-    btnManualPeak: "Manual",
     lblProminence: "Prominence:",
     lblStartRt: "Start RT:",
-    manualHint: "Switch to 'Add Manual Peak' mode and drag across peaks above.",
-    btnEnableDrag: "Enable Drag",
-    btnClear: "Clear",
     colPeak: "Peak",
-    noAutoPeaks: "No peaks detected. Try lowering Prominence.",
-    noManualPeaks: "No manual ranges yet. Drag on the chromatogram to add peaks.",
+    tagManual: "Manual",
+    noPeaks: "No integrated peaks. Use 'Integrate ▾' above to Auto or Manual integrate.",
     titleCompCard: "Target Compound · Adduct Matcher · Isotope Pattern Simulator",
     quickExamples: "Quick Examples:",
     lblCompName: "Compound Name",
@@ -849,7 +874,10 @@ const I18N = {
     noAcq: "(No acq.txt)",
     toastEicAdded: (mz) => `Added EIC: m/z ${mz}`,
     toastBgSet: (a, b) => `Background window set (${a}–${b} min.)`,
-    toastManualAdd: (a, b) => `Manual peak added (${a}–${b} min.)`,
+    toastAutoInt: (n) => `Auto-integrated ${n} peak(s).`,
+    toastManualAdd: (a, b) => `Added manual peak (${a}–${b} min.)`,
+    toastRemovedPeaks: (n) => `Removed ${n} peak(s).`,
+    toastClearedPeaks: "Cleared all integrated peaks.",
     toastCsv: "Exported peak table CSV.",
     toastHtml: "Exported HTML analytical report.",
     toastPng: "Saved chromatogram PNG.",
@@ -931,10 +959,9 @@ const state = {
   bgRange: null,
   specRel: true,
   clickedMz: null,
-  peakMode: "auto",
   prominencePct: 2.0,
   rtMin: 0.5,
-  manualRanges: [],
+  peakRanges: [], // unified list: { id, label, rt_start, rt_end, source: "auto"|"manual" }
   eicTargets: [],
   cmpSig: "UV",
   cmpMode: "overlay",
@@ -1247,7 +1274,7 @@ function getMsSummaryAt(ms, rtTarget, delayMin) {
 function detectPeaksUV(run) {
   if (!run?.uv) return [];
   const rt = run.uv.rt;
-  const { y } = processSignal(run.uv.intensity, state.baselineCorrect, Math.max(state.smoothWindow, 5));
+  const { y } = processSignal(run.uv.intensity, state.baselineCorrect, Math.max(state.smoothWindow, 7));
   const n = y.length; if (n < 5) return [];
   let yMin = Infinity, yMax = -Infinity;
   for (let i = 0; i < n; i++) if (rt[i] >= state.rtMin) { if (y[i] < yMin) yMin = y[i]; if (y[i] > yMax) yMax = y[i]; }
@@ -1256,13 +1283,42 @@ function detectPeaksUV(run) {
   const dt = rt.length > 1 ? (rt[rt.length - 1] - rt[0]) / (rt.length - 1) : 0.01;
   const minDist = Math.max(2, Math.round(0.08 / Math.max(dt, 1e-5)));
 
+  // Step 1: find local maxima and compute TRUE topographic prominence (immune to tiny slope noise)
   const cands = [];
   for (let i = 2; i < n - 2; i++) {
     if (rt[i] < state.rtMin) continue;
     if (y[i] >= minHeight && y[i] >= y[i - 1] && y[i] > y[i + 1]) {
-      let l = i; while (l > 0 && y[l - 1] <= y[l] && y[l] > 0) l--;
-      let r = i; while (r < n - 1 && y[r + 1] <= y[r] && y[r] > 0) r++;
-      if (y[i] - Math.max(y[l], y[r]) >= promThresh) cands.push({ idx: i, l, r, height: y[i] });
+      let minL = y[i], minLIdx = i;
+      for (let j = i - 1; j >= 0; j--) {
+        if (y[j] < minL) { minL = y[j]; minLIdx = j; }
+        if (y[j] > y[i]) break;
+      }
+      let minR = y[i], minRIdx = i;
+      for (let j = i + 1; j < n; j++) {
+        if (y[j] < minR) { minR = y[j]; minRIdx = j; }
+        if (y[j] > y[i]) break;
+      }
+      const prom = y[i] - Math.max(minL, minR);
+      if (prom >= promThresh) {
+        // Walk from apex to true noise-tolerant peak feet
+        const baseTol = Math.max(y[i] * 0.012, span * 0.002);
+        const riseTol = Math.max(y[i] * 0.025, span * 0.004);
+        let l = i, bestL = y[i], bestLIdx = i;
+        for (let j = i - 1; j >= Math.max(0, minLIdx); j--) {
+          if (y[j] < bestL) { bestL = y[j]; bestLIdx = j; }
+          if (bestL <= baseTol) { l = bestLIdx; break; }
+          if (y[j] - bestL > riseTol) { l = bestLIdx; break; }
+          l = bestLIdx;
+        }
+        let r = i, bestR = y[i], bestRIdx = i;
+        for (let j = i + 1; j <= Math.min(n - 1, minRIdx); j++) {
+          if (y[j] < bestR) { bestR = y[j]; bestRIdx = j; }
+          if (bestR <= baseTol) { r = bestRIdx; break; }
+          if (y[j] - bestR > riseTol) { r = bestRIdx; break; }
+          r = bestRIdx;
+        }
+        if (r > l) cands.push({ idx: i, l, r, height: y[i] });
+      }
     }
   }
   cands.sort((a, b) => b.height - a.height);
@@ -1270,25 +1326,18 @@ function detectPeaksUV(run) {
   for (const c of cands) if (kept.every((k) => Math.abs(k.idx - c.idx) >= minDist)) kept.push(c);
   kept.sort((a, b) => a.idx - b.idx);
 
-  const raw = [];
-  for (const c of kept) {
-    let area = 0;
-    const yL = y[c.l], yR = y[c.r], len = Math.max(1, c.r - c.l);
-    for (let j = c.l; j < c.r; j++) {
-      const bl0 = yL + (yR - yL) * (j - c.l) / len, bl1 = yL + (yR - yL) * (j + 1 - c.l) / len;
-      area += 0.5 * (Math.max(0, y[j] - bl0) + Math.max(0, y[j + 1] - bl1)) * (rt[j + 1] - rt[j]);
-    }
-    if (area <= 0) continue;
-    const msSum = getMsSummaryAt(run.ms, rt[c.idx], state.msDelayMin);
-    raw.push({ rt: +rt[c.idx].toFixed(4), rt_start: +rt[c.l].toFixed(4), rt_end: +rt[c.r].toFixed(4), height: +y[c.idx].toFixed(2), area: +area.toFixed(3), base_peak_mz: msSum.bp });
-  }
-  const tot = raw.reduce((s, p) => s + p.area, 0) || 1;
-  return raw.map((p, i) => ({ ...p, peak_no: i + 1, label: `Peak ${i + 1}`, area_pct: +(p.area / tot * 100).toFixed(2) }));
+  return kept.map((c, idx) => ({
+    id: `auto_${idx}_${c.idx}`,
+    label: `Peak ${idx + 1}`,
+    rt_start: +rt[c.l].toFixed(4),
+    rt_end: +rt[c.r].toFixed(4),
+    source: "auto",
+  }));
 }
 function integrateManual(run, ranges) {
   if (!run?.uv || !ranges.length) return [];
   const rt = run.uv.rt;
-  const { y } = processSignal(run.uv.intensity, state.baselineCorrect, 0);
+  const { y } = processSignal(run.uv.intensity, state.baselineCorrect, state.smoothWindow);
   const raw = [];
   ranges.forEach((rng, idx) => {
     const t0 = Math.min(rng.rt_start, rng.rt_end), t1 = Math.max(rng.rt_start, rng.rt_end);
@@ -1304,7 +1353,7 @@ function integrateManual(run, ranges) {
       area += 0.5 * (v0 + v1) * (rt[j + 1] - rt[j]);
     }
     const msSum = getMsSummaryAt(run.ms, rt[apexIdx], state.msDelayMin);
-    raw.push({ id: rng.id, peak_no: idx + 1, label: rng.label || `Peak ${idx + 1}`, rt: +rt[apexIdx].toFixed(4), rt_start: +rt[i0].toFixed(4), rt_end: +rt[i1].toFixed(4), height: +Math.max(0, maxH).toFixed(2), area: +area.toFixed(3), base_peak_mz: msSum.bp });
+    raw.push({ id: rng.id, source: rng.source || "auto", peak_no: idx + 1, label: rng.label || `Peak ${idx + 1}`, rt: +rt[apexIdx].toFixed(4), rt_start: +rt[i0].toFixed(4), rt_end: +rt[i1].toFixed(4), height: +Math.max(0, maxH).toFixed(2), area: +area.toFixed(3), base_peak_mz: msSum.bp });
   });
   const tot = raw.reduce((s, p) => s + p.area, 0) || 1;
   return raw.map((p) => ({ ...p, area_pct: +(p.area / tot * 100).toFixed(2) }));
@@ -1747,9 +1796,16 @@ function renderChromatogram(dragBox = null) {
       ctx.strokeRect(ax, ay, bx - ax, by - ay);
       ctx.setLineDash([]);
     } else {
-      const col = state.dragTool === "background" ? "rgba(217,119,6,0.2)" : state.dragTool === "manual_peak" ? "rgba(37,99,235,0.2)" : "rgba(13,148,136,0.2)";
+      const col = state.dragTool === "background"
+        ? "rgba(217,119,6,0.2)"
+        : state.dragTool === "manual_peak"
+          ? "rgba(37,99,235,0.2)"
+          : state.dragTool === "remove_peak"
+            ? "rgba(225,29,72,0.2)"
+            : "rgba(13,148,136,0.2)";
       ctx.fillStyle = col; ctx.fillRect(ax, fullTop, bx - ax, fullBot - fullTop);
-      ctx.strokeStyle = "#334155"; ctx.lineWidth = 1; ctx.strokeRect(ax, fullTop, bx - ax, fullBot - fullTop);
+      ctx.strokeStyle = state.dragTool === "remove_peak" ? "#e11d48" : "#334155";
+      ctx.lineWidth = 1; ctx.strokeRect(ax, fullTop, bx - ax, fullBot - fullTop);
     }
   }
   lastChromGeom = { padL, plotW, padT, fullBot, x0, x1, pxToX, xToPx, run, uvProc, msRt, ticProc, eicList, panelGeoms };
@@ -1873,22 +1929,23 @@ function renderSpectrum(specDragBox = null) {
 // === RENDER PEAK TABLE ===
 function renderPeaks() {
   const run = getActiveRun();
-  lastPeaks = !run ? [] : (state.peakMode === "auto" ? detectPeaksUV(run) : integrateManual(run, state.manualRanges));
-  document.getElementById("manualCount").textContent = state.manualRanges.length;
-  document.getElementById("thManualDel").classList.toggle("hidden", state.peakMode !== "manual");
+  lastPeaks = !run ? [] : integrateManual(run, state.peakRanges);
+  const cntBadge = document.getElementById("peakCountBadge");
+  if (cntBadge) cntBadge.textContent = lastPeaks.length;
 
   const tbody = document.getElementById("peakTableBody");
   if (!lastPeaks.length) {
-    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:24px;color:#94a3b8;">${state.peakMode === "auto" ? t("noAutoPeaks") : t("noManualPeaks")}</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:24px;color:#94a3b8;">${t("noPeaks")}</td></tr>`;
     return;
   }
-  tbody.innerHTML = lastPeaks.map((p, idx) => `
+  tbody.innerHTML = lastPeaks.map((p) => `
     <tr class="clickable" onclick="jumpToPeak(${p.rt_start}, ${p.rt_end})">
       <td style="color:#64748b;">${p.peak_no}</td>
-      <td onclick="${state.peakMode === 'manual' ? 'event.stopPropagation()' : ''}">
-        ${state.peakMode === "manual"
-          ? `<input type="text" value="${p.label.replace(/"/g, '&quot;')}" style="width:84px;padding:2px 5px;" onchange="updateManualLabel(${idx}, this.value)" />`
-          : `<strong>${p.label}</strong>`}
+      <td onclick="event.stopPropagation()">
+        <div style="display:flex;align-items:center;gap:4px;">
+          <input type="text" value="${p.label.replace(/"/g, '&quot;')}" style="width:78px;padding:2px 5px;" onchange="updatePeakLabel('${p.id}', this.value)" />
+          ${p.source === "manual" ? `<span class="badge" style="font-size:9px;padding:1px 4px;">${t("tagManual")}</span>` : ""}
+        </div>
       </td>
       <td><div class="mono" style="font-weight:700;">${p.rt.toFixed(3)} min.</div><div class="mono" style="font-size:10px;color:#94a3b8;">${p.rt_start.toFixed(2)}–${p.rt_end.toFixed(2)} min.</div></td>
       <td>
@@ -1900,7 +1957,7 @@ function renderPeaks() {
           ? `<button class="btn btn-sm mono" style="background:#f0fdfa;color:#0f766e;border-color:#99f6e4;" onclick="event.stopPropagation();addEIC(${p.base_peak_mz}, 'Peak#${p.peak_no} (${p.base_peak_mz.toFixed(1)})')">${p.base_peak_mz.toFixed(1)}</button>`
           : "-"}
       </td>
-      ${state.peakMode === "manual" ? `<td onclick="event.stopPropagation()"><button class="btn btn-sm" style="color:var(--rose);" onclick="deleteManual(${idx})">✕</button></td>` : ""}
+      <td onclick="event.stopPropagation()"><button class="btn btn-sm" style="color:var(--rose);padding:2px 6px;" onclick="deletePeakById('${p.id}')" title="Remove">✕</button></td>
     </tr>
   `).join("");
 }
@@ -2164,10 +2221,50 @@ function syncPeakToggleBtns() {
   document.getElementById("btnTogglePeakPct").classList.toggle("btn-toggle-on", state.showPeakPct);
 }
 
+function syncToolButtons() {
+  document.querySelectorAll(".drag-btn").forEach((x) => {
+    const active = x.dataset.tool === state.dragTool;
+    x.className = "btn btn-sm drag-btn" + (active
+      ? (state.dragTool === "zoom" ? " btn-dark" : state.dragTool === "spectrum" ? " btn-teal" : " btn-amber")
+      : "");
+  });
+  const intBtn = document.getElementById("btnIntegrateMenu");
+  const intLbl = document.getElementById("lblIntegrateBtn");
+  const hintEl = document.getElementById("chromModeHint");
+  if (intBtn && intLbl) {
+    if (state.dragTool === "manual_peak") {
+      intBtn.className = "btn btn-sm btn-primary";
+      intLbl.textContent = t("btnIntegrateManual");
+      if (hintEl) hintEl.textContent = t("hintManualPeak");
+    } else if (state.dragTool === "remove_peak") {
+      intBtn.className = "btn btn-sm btn-rose";
+      intLbl.textContent = t("btnIntegrateRemove");
+      if (hintEl) hintEl.textContent = t("hintRemovePeak");
+    } else {
+      intBtn.className = "btn btn-sm";
+      intLbl.textContent = t("btnIntegrate");
+      if (hintEl) hintEl.textContent = t("chromHint");
+    }
+  }
+}
+
+function setDragTool(tool) {
+  state.dragTool = tool;
+  syncToolButtons();
+}
+
+function runAutoIntegrate(showToast = true) {
+  const run = getActiveRun();
+  state.peakRanges = run ? detectPeaksUV(run) : [];
+  refreshAll();
+  if (showToast) toast(t("toastAutoInt")(state.peakRanges.length));
+}
+
 function refreshAll() {
   renderSidebar();
   renderBanner();
   syncPeakToggleBtns();
+  syncToolButtons();
   const bgBtn = document.getElementById("btnClearBg");
   if (state.bgRange) {
     bgBtn.textContent = `BG ${state.bgRange.start.toFixed(2)}–${state.bgRange.end.toFixed(2)} min. ✕`;
@@ -2184,8 +2281,9 @@ function refreshAll() {
 window.selectRun = (id) => {
   state.activeRunId = id;
   state.zoomX = null; state.zoomY = {}; state.specZoomX = null; state.specZoomY = null;
-  state.bgRange = null; state.manualRanges = [];
+  state.bgRange = null;
   const run = getActiveRun();
+  state.peakRanges = run ? detectPeaksUV(run) : [];
   if (run?.ms?.tic.length) {
     let mx = 0; for (let i = 1; i < run.ms.tic.length; i++) if (run.ms.tic[i] > run.ms.tic[mx]) mx = i;
     state.selectedRT = { start: run.ms.rt[mx] - state.msDelayMin, end: null };
@@ -2197,7 +2295,7 @@ window.deleteRun = (id) => {
   state.compareIds = state.compareIds.filter((x) => x !== id);
   if (state.activeRunId === id) {
     if (state.runs.length) window.selectRun(state.runs[0].run_id);
-    else { state.activeRunId = null; refreshAll(); }
+    else { state.activeRunId = null; state.peakRanges = []; refreshAll(); }
   } else refreshAll();
 };
 window.jumpToPeak = (s, e) => { state.selectedRT = { start: s, end: e }; renderSpectrum(); };
@@ -2217,8 +2315,17 @@ window.addEIC = (mz, label, tol = 0.5) => {
   toast(t("toastEicAdded")(Number(mz).toFixed(1)));
 };
 window.removeEIC = (id) => { state.eicTargets = state.eicTargets.filter((et) => et.id !== id); delete state.zoomY.EIC; refreshAll(); };
-window.updateManualLabel = (idx, val) => { if (state.manualRanges[idx]) state.manualRanges[idx].label = val; renderPeaks(); };
-window.deleteManual = (idx) => { state.manualRanges.splice(idx, 1); refreshAll(); };
+window.updatePeakLabel = (id, val) => {
+  const item = state.peakRanges.find((r) => r.id === id);
+  if (item) item.label = val;
+  renderPeaks();
+  renderChromatogram();
+};
+window.deletePeakById = (id) => {
+  state.peakRanges = state.peakRanges.filter((r) => r.id !== id);
+  refreshAll();
+  toast(t("toastRemovedPeaks")(1));
+};
 window.toggleCompareRun = (id) => {
   state.compareIds = state.compareIds.includes(id) ? state.compareIds.filter((x) => x !== id) : [...state.compareIds, id];
   renderCompareTab();
@@ -2373,10 +2480,21 @@ function initCanvasInteractions() {
     const dx = Math.abs(curPx - startPx), dy = Math.abs(curPy - startPy);
 
     if (dx < 5 && dy < 5) {
-      // Single click ONLY triggers MS spectrum when in 'spectrum' ("MS 구간 선택") mode!
+      const clickRt = lastChromGeom.pxToX(startPx);
       if (state.dragTool === "spectrum") {
-        state.selectedRT = { start: lastChromGeom.pxToX(startPx), end: null };
+        // Single click ONLY triggers MS spectrum when in 'spectrum' ("MS 구간 선택") mode!
+        state.selectedRT = { start: clickRt, end: null };
         renderSpectrum();
+      } else if (state.dragTool === "remove_peak") {
+        // Click inside any integrated peak range to remove it
+        const before = state.peakRanges.length;
+        state.peakRanges = state.peakRanges.filter((r) => !(clickRt >= r.rt_start && clickRt <= r.rt_end));
+        const removed = before - state.peakRanges.length;
+        if (removed > 0) {
+          refreshAll();
+          toast(t("toastRemovedPeaks")(removed));
+          return;
+        }
       }
       // Clear cursor highlight after click so no dashed line stays pinned
       state.hoverChromX = null;
@@ -2412,10 +2530,24 @@ function initCanvasInteractions() {
           refreshAll();
           toast(t("toastBgSet")(a.toFixed(2), b.toFixed(2)));
         } else if (state.dragTool === "manual_peak") {
-          state.peakMode = "manual"; document.getElementById("btnPeakManual").click();
-          state.manualRanges.push({ id: "m_" + Date.now(), label: `Peak ${state.manualRanges.length + 1}`, rt_start: +a.toFixed(3), rt_end: +b.toFixed(3) });
+          // APPEND new manual peak range while keeping all existing auto/manual peaks!
+          state.peakRanges.push({
+            id: "man_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
+            label: `Peak ${state.peakRanges.length + 1}`,
+            rt_start: +a.toFixed(4),
+            rt_end: +b.toFixed(4),
+            source: "manual",
+          });
+          state.peakRanges.sort((p1, p2) => p1.rt_start - p2.rt_start);
           refreshAll();
           toast(t("toastManualAdd")(a.toFixed(2), b.toFixed(2)));
+        } else if (state.dragTool === "remove_peak") {
+          // Remove all peaks whose range overlaps [a, b]
+          const before = state.peakRanges.length;
+          state.peakRanges = state.peakRanges.filter((r) => r.rt_end < a || r.rt_start > b);
+          const removed = before - state.peakRanges.length;
+          refreshAll();
+          if (removed > 0) toast(t("toastRemovedPeaks")(removed));
         }
       } else renderChromatogram();
     }
@@ -2586,12 +2718,26 @@ async function boot() {
   document.getElementById("btnLangEn").onclick = () => applyLanguage("en");
   document.querySelectorAll(".tab-btn").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
 
-  // Dropdowns (Upload & Export)
+  // Dropdowns (Upload, Export, Integrate)
   wireDropdown("btnUploadMenu", "uploadMenuList");
   wireDropdown("btnExportMenu", "exportMenuList");
+  wireDropdown("btnIntegrateMenu", "integrateMenuList");
   window.addEventListener("click", () => {
     document.querySelectorAll(".dropdown-menu").forEach((m) => m.classList.add("hidden"));
   });
+
+  document.getElementById("btnIntAuto").onclick = () => {
+    if (state.dragTool === "remove_peak") setDragTool("zoom");
+    runAutoIntegrate(true);
+  };
+  document.getElementById("btnIntManual").onclick = () => setDragTool("manual_peak");
+  document.getElementById("btnIntRemove").onclick = () => setDragTool("remove_peak");
+  document.getElementById("btnIntClear").onclick = () => {
+    state.peakRanges = [];
+    if (state.dragTool === "remove_peak" || state.dragTool === "manual_peak") setDragTool("zoom");
+    refreshAll();
+    toast(t("toastClearedPeaks"));
+  };
 
   document.getElementById("btnUploadZip").onclick = () => document.getElementById("zipInput").click();
   document.getElementById("btnUploadFolder").onclick = () => document.getElementById("folderInput").click();
@@ -2630,12 +2776,7 @@ async function boot() {
   document.getElementById("inEicMz").onkeydown = (e) => { if (e.key === "Enter") doAddEic(); };
 
   document.querySelectorAll(".drag-btn").forEach((b) => {
-    b.onclick = () => {
-      state.dragTool = b.dataset.tool;
-      document.querySelectorAll(".drag-btn").forEach((x) => {
-        x.className = "btn btn-sm drag-btn" + (x === b ? (state.dragTool === "zoom" ? " btn-dark" : state.dragTool === "spectrum" ? " btn-teal" : state.dragTool === "background" ? " btn-amber" : " btn-primary") : "");
-      });
-    };
+    b.onclick = () => setDragTool(b.dataset.tool);
   });
   document.getElementById("btnResetZoom").onclick = () => { state.zoomX = null; state.zoomY = {}; renderChromatogram(); };
   document.getElementById("btnClearBg").onclick = () => { state.bgRange = null; refreshAll(); };
@@ -2645,22 +2786,15 @@ async function boot() {
   document.getElementById("btnResetSpecZoom").onclick = () => { state.specZoomX = null; state.specZoomY = null; renderSpectrum(); };
   document.getElementById("btnClickedMzEic").onclick = () => { if (state.clickedMz) window.addEIC(state.clickedMz, `m/z ${state.clickedMz.toFixed(1)}`); };
 
-  document.getElementById("btnPeakAuto").onclick = () => {
-    state.peakMode = "auto";
-    document.getElementById("btnPeakAuto").className = "btn btn-sm btn-primary"; document.getElementById("btnPeakManual").className = "btn btn-sm";
-    document.getElementById("autoPeakBar").classList.remove("hidden"); document.getElementById("manualPeakBar").classList.add("hidden");
-    refreshAll();
+  document.getElementById("rngProm").oninput = (e) => {
+    state.prominencePct = +e.target.value;
+    document.getElementById("lblProm").textContent = state.prominencePct.toFixed(1) + "%";
+    runAutoIntegrate(false);
   };
-  document.getElementById("btnPeakManual").onclick = () => {
-    state.peakMode = "manual";
-    document.getElementById("btnPeakManual").className = "btn btn-sm btn-primary"; document.getElementById("btnPeakAuto").className = "btn btn-sm";
-    document.getElementById("autoPeakBar").classList.add("hidden"); document.getElementById("manualPeakBar").classList.remove("hidden");
-    refreshAll();
+  document.getElementById("inRtMin").onchange = (e) => {
+    state.rtMin = +e.target.value || 0;
+    runAutoIntegrate(false);
   };
-  document.getElementById("btnEnableManualDrag").onclick = () => document.querySelector('[data-tool="manual_peak"]').click();
-  document.getElementById("btnClearManual").onclick = () => { state.manualRanges = []; refreshAll(); };
-  document.getElementById("rngProm").oninput = (e) => { state.prominencePct = +e.target.value; document.getElementById("lblProm").textContent = state.prominencePct.toFixed(1) + "%"; refreshAll(); };
-  document.getElementById("inRtMin").onchange = (e) => { state.rtMin = +e.target.value || 0; refreshAll(); };
 
   document.getElementById("btnCompAnalyze").onclick = () => runCompoundAnalysis();
   document.getElementById("inCompQuery").onkeydown = (e) => { if (e.key === "Enter") runCompoundAnalysis(); };
