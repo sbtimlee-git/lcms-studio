@@ -925,6 +925,7 @@ const state = {
   specZoomX: null,   // [mz0, mz1] or null
   specZoomY: null,   // [y0, y1] or null
   hoverChromX: null, // live cursor X px on chromatogram (only while hovering)
+  hoverUvPoint: null, // { rt, val } exact UV point under cursor (only when hovering LC/UV panel)
   hoverSpecX: null,  // live cursor X px on spectrum (only while hovering)
   selectedRT: null,
   bgRange: null,
@@ -1700,6 +1701,31 @@ function renderChromatogram(dragBox = null) {
     ctx.setLineDash([]);
   }
 
+  // Small circle marker on the LC (UV) curve at the hovered point
+  if (!dragBox && state.hoverUvPoint) {
+    const uvPanel = panelGeoms.find((pg) => pg.pType === "UV");
+    if (uvPanel) {
+      const ptX = xToPx(state.hoverUvPoint.rt);
+      const ptY = uvPanel.yToPx(state.hoverUvPoint.val);
+      if (ptX >= padL && ptX <= padL + plotW && ptY >= uvPanel.top && ptY <= uvPanel.bot) {
+        ctx.save();
+        ctx.beginPath(); ctx.rect(padL, uvPanel.top, plotW, uvPanel.bot - uvPanel.top); ctx.clip();
+        ctx.beginPath();
+        ctx.arc(ptX, ptY, 6.5, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(37, 99, 235, 0.22)";
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(ptX, ptY, 3.8, 0, Math.PI * 2);
+        ctx.fillStyle = "#ffffff";
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = "#2563eb";
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+  }
+
   ctx.fillStyle = "#475569"; ctx.font = "10.5px ui-monospace, monospace"; ctx.textAlign = "center";
   for (const xt of xTicks) ctx.fillText(xt.toFixed(1), xToPx(xt), fullBot + 14);
   ctx.font = "600 11px sans-serif";
@@ -2316,24 +2342,26 @@ function initCanvasInteractions() {
     }
     if (mx >= lastChromGeom.padL && mx <= lastChromGeom.padL + lastChromGeom.plotW && my >= lastChromGeom.padT && my <= lastChromGeom.fullBot) {
       state.hoverChromX = mx;
-      renderChromatogram();
-      const rt = lastChromGeom.pxToX(mx);
-      const lines = [`<strong>RT: ${rt.toFixed(3)} min.</strong>`];
-      if (lastChromGeom.uvProc && lastChromGeom.run.uv) {
+      const hoveredPanel = lastChromGeom.panelGeoms.find((pg) => my >= pg.top && my <= pg.bot) || null;
+      if (hoveredPanel && hoveredPanel.pType === "UV" && lastChromGeom.uvProc && lastChromGeom.run.uv) {
+        const rt = lastChromGeom.pxToX(mx);
         const uRt = lastChromGeom.run.uv.rt;
         const idx = Math.min(uRt.length - 1, Math.max(0, Math.round((rt - uRt[0]) / Math.max(1e-6, uRt[uRt.length - 1] - uRt[0]) * (uRt.length - 1))));
-        lines.push(`UV: ${lastChromGeom.uvProc.y[idx].toFixed(2)} ${lastChromGeom.run.uv.units}`);
+        const ptRt = uRt[idx];
+        const ptVal = lastChromGeom.uvProc.y[idx];
+        state.hoverUvPoint = { rt: ptRt, val: ptVal };
+        cTip.innerHTML = `<strong>RT: ${ptRt.toFixed(3)} min.</strong><br>UV: ${ptVal.toFixed(2)} ${lastChromGeom.run.uv.units}`;
+        cTip.style.display = "block";
+        cTip.style.left = Math.min(rect.width - 150, mx + 12) + "px";
+        cTip.style.top = Math.max(8, my - 24) + "px";
+      } else {
+        state.hoverUvPoint = null;
+        cTip.style.display = "none";
       }
-      if (lastChromGeom.ticProc && lastChromGeom.msRt.length) {
-        let best = 0, bd = Infinity;
-        for (let i = 0; i < lastChromGeom.msRt.length; i++) { const d = Math.abs(lastChromGeom.msRt[i] - rt); if (d < bd) { bd = d; best = i; } }
-        lines.push(`TIC: ${Math.round(lastChromGeom.ticProc.y[best]).toLocaleString()}`);
-      }
-      cTip.innerHTML = lines.join("<br>"); cTip.style.display = "block";
-      cTip.style.left = Math.min(rect.width - 150, mx + 12) + "px";
-      cTip.style.top = Math.max(8, my - 24) + "px";
-    } else if (state.hoverChromX !== null) {
+      renderChromatogram();
+    } else if (state.hoverChromX !== null || state.hoverUvPoint !== null) {
       state.hoverChromX = null;
+      state.hoverUvPoint = null;
       cTip.style.display = "none";
       renderChromatogram();
     }
@@ -2352,6 +2380,8 @@ function initCanvasInteractions() {
       }
       // Clear cursor highlight after click so no dashed line stays pinned
       state.hoverChromX = null;
+      state.hoverUvPoint = null;
+      cTip.style.display = "none";
       renderChromatogram();
     } else {
       const a = Math.max(lastChromGeom.x0, Math.min(lastChromGeom.pxToX(startPx), lastChromGeom.pxToX(curPx)));
@@ -2373,6 +2403,8 @@ function initCanvasInteractions() {
         if (state.dragTool === "spectrum") {
           state.selectedRT = { start: a, end: b };
           state.hoverChromX = null;
+          state.hoverUvPoint = null;
+          cTip.style.display = "none";
           renderChromatogram();
           renderSpectrum();
         } else if (state.dragTool === "background") {
@@ -2391,7 +2423,7 @@ function initCanvasInteractions() {
   });
 
   cCanvas.addEventListener("dblclick", () => { state.zoomX = null; state.zoomY = {}; renderChromatogram(); });
-  cCanvas.addEventListener("mouseleave", () => { state.hoverChromX = null; cTip.style.display = "none"; if (!dragging) renderChromatogram(); });
+  cCanvas.addEventListener("mouseleave", () => { state.hoverChromX = null; state.hoverUvPoint = null; cTip.style.display = "none"; if (!dragging) renderChromatogram(); });
 
   // Spectrum hover crosshair + click-to-EIC + 2D XY rectangular zoom
   const sCanvas = document.getElementById("specCanvas"), sTip = document.getElementById("specTip");
