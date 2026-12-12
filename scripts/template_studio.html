@@ -88,7 +88,7 @@
   /* Dropdown menus (hover-and-flyout) */
   .dropdown { position: relative; display: inline-block; }
   .dropdown-menu {
-    position: absolute; top: calc(100% + 5px); right: 0; min-width: 185px;
+    position: absolute; top: calc(100% + 5px); right: 0; min-width: 215px;
     background: #fff; border: 1px solid var(--border); border-radius: 8px;
     box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12); padding: 4px; z-index: 60;
     display: flex; flex-direction: column; gap: 2px;
@@ -105,6 +105,7 @@
   }
   .dropdown-item:hover { background: #f1f5f9; color: var(--blue); }
   .dropdown-sub { font-size: 10px; color: var(--muted); font-family: ui-monospace, monospace; }
+  .dropdown-sep { height: 1px; background: #e2e8f0; margin: 3px 6px; }
 
   .layout { display: flex; min-height: calc(100vh - 54px); max-width: 1680px; margin: 0 auto; }
   aside {
@@ -286,9 +287,27 @@
           <span data-i18n="menuExportHtml"></span>
           <span class="dropdown-sub">.html</span>
         </button>
+        <div class="dropdown-sep"></div>
         <button class="dropdown-item" id="btnExportPng" type="button">
           <span data-i18n="menuExportPng"></span>
           <span class="dropdown-sub">.png</span>
+        </button>
+        <button class="dropdown-item" id="btnCopyChromImg" type="button">
+          <span data-i18n="menuCopyChrom"></span>
+          <span class="dropdown-sub">Copy</span>
+        </button>
+        <div class="dropdown-sep"></div>
+        <button class="dropdown-item" id="btnExportSpecPng" type="button">
+          <span data-i18n="menuExportSpecPng"></span>
+          <span class="dropdown-sub">.png</span>
+        </button>
+        <button class="dropdown-item" id="btnExportSpecCsv" type="button">
+          <span data-i18n="menuExportSpecCsv"></span>
+          <span class="dropdown-sub">.csv</span>
+        </button>
+        <button class="dropdown-item" id="btnCopySpecImg" type="button">
+          <span data-i18n="menuCopySpec"></span>
+          <span class="dropdown-sub">Copy</span>
         </button>
       </div>
     </div>
@@ -407,7 +426,11 @@
             <button class="btn btn-sm btn-toggle-on" id="btnTogglePeakRt" type="button" data-i18n="togglePeakRt"></button>
             <button class="btn btn-sm btn-toggle-on" id="btnTogglePeakPct" type="button" data-i18n="togglePeakPct"></button>
           </div>
-          <div style="font-size:11px;color:#94a3b8;" data-i18n="zoomHint"></div>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span style="font-size:11px;color:#94a3b8;margin-right:4px;" data-i18n="zoomHint"></span>
+            <button class="btn btn-sm" id="btnQuickCopyChrom" type="button" data-i18n="btnCopyImg"></button>
+            <button class="btn btn-sm" id="btnQuickPngChrom" type="button">PNG</button>
+          </div>
         </div>
         <div class="canvas-wrap" id="chromWrap" style="height:370px;">
           <canvas id="chromCanvas"></canvas>
@@ -421,17 +444,17 @@
           <div class="card-head">
             <div class="card-title">
               <span data-i18n="titleSpectrum"></span>
-              <span class="badge badge-teal mono" id="specRangeBadge">-</span>
-              <span class="badge badge-amber hidden" id="specBgBadge"></span>
             </div>
-            <div style="display:flex;align-items:center;gap:6px;">
+            <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
               <button class="btn btn-sm btn-rose hidden mono" id="btnClickedMzEic"></button>
               <button class="btn btn-sm btn-dark" id="btnSpecRel">%</button>
               <button class="btn btn-sm" id="btnSpecAbs">Counts</button>
               <button class="btn btn-sm" id="btnResetSpecZoom" data-i18n="btnFullMz"></button>
+              <button class="btn btn-sm" id="btnQuickCopySpec" type="button" data-i18n="btnCopyShort"></button>
+              <button class="btn btn-sm" id="btnQuickPngSpec" type="button">PNG</button>
             </div>
           </div>
-          <div class="canvas-wrap" style="height:260px;">
+          <div class="canvas-wrap" style="height:268px;">
             <canvas id="specCanvas"></canvas>
             <div class="tooltip" id="specTip"></div>
           </div>
@@ -664,6 +687,12 @@ const I18N = {
     menuExportCsv: "피크 테이블 (CSV)",
     menuExportHtml: "분석 리포트 (HTML)",
     menuExportPng: "크로마토그램 이미지 (PNG)",
+    menuCopyChrom: "크로마토그램 이미지 복사",
+    menuExportSpecPng: "매스 스펙트럼 이미지 (PNG)",
+    menuExportSpecCsv: "매스 스펙트럼 데이터 (CSV)",
+    menuCopySpec: "매스 스펙트럼 이미지 복사",
+    btnCopyImg: "이미지 복사",
+    btnCopyShort: "복사",
     dropTitle: "Agilent .zip 또는 .D 파일을 여기에 놓으세요",
     dropSub: "모든 데이터는 외부 전송 없이 브라우저 안에서 직접 파싱됩니다.",
     secSequence: "Runs",
@@ -767,8 +796,15 @@ const I18N = {
     toastClearedPeaks: "모든 피크 적분을 제거했습니다.",
     toastCsv: "CSV 파일을 저장했습니다.",
     toastHtml: "HTML 리포트를 저장했습니다.",
-    toastPng: "PNG 이미지를 저장했습니다.",
+    toastPng: "크로마토그램 PNG 이미지를 저장했습니다.",
+    toastSpecPng: "매스 스펙트럼 PNG 이미지를 저장했습니다.",
+    toastSpecCsv: "매스 스펙트럼 CSV 파일을 저장했습니다.",
+    toastCopyChrom: "크로마토그램 이미지를 클립보드에 복사했습니다.",
+    toastCopySpec: "매스 스펙트럼 이미지를 클립보드에 복사했습니다.",
     toastUploaded: (n) => `${n}개의 Agilent .D 샘플을 브라우저에서 직접 파싱했습니다!`,
+    errNoSpec: "내보내거나 복사할 매스 스펙트럼이 없습니다.",
+    errCopyUnsupported: "이 브라우저에서는 이미지 클립보드 복사가 지원되지 않습니다.",
+    errCopyFailed: "이미지 클립보드 복사에 실패했습니다. 브라우저 권한을 확인하세요.",
     errNoValidD: "업로드된 파일에서 유효한 Agilent .D 폴더(.ch / .MS)를 찾지 못했습니다.",
     errInvalidZip: "유효한 ZIP 아카이브가 아닙니다.",
     errEmptyQuery: "화합물 값을 입력하세요.",
@@ -790,6 +826,12 @@ const I18N = {
     menuExportCsv: "Peak Table (CSV)",
     menuExportHtml: "Analytical Report (HTML)",
     menuExportPng: "Chromatogram Image (PNG)",
+    menuCopyChrom: "Copy Chromatogram Image",
+    menuExportSpecPng: "Mass Spectrum Image (PNG)",
+    menuExportSpecCsv: "Mass Spectrum Data (CSV)",
+    menuCopySpec: "Copy Mass Spectrum Image",
+    btnCopyImg: "Copy Image",
+    btnCopyShort: "Copy",
     dropTitle: "Drop Agilent .zip or .D files here",
     dropSub: "All parsing and analysis runs 100% locally in your browser — zero server uploads.",
     secSequence: "Runs",
@@ -894,7 +936,14 @@ const I18N = {
     toastCsv: "Exported peak table CSV.",
     toastHtml: "Exported HTML analytical report.",
     toastPng: "Saved chromatogram PNG.",
+    toastSpecPng: "Saved mass spectrum PNG.",
+    toastSpecCsv: "Exported mass spectrum CSV.",
+    toastCopyChrom: "Copied chromatogram image to clipboard.",
+    toastCopySpec: "Copied mass spectrum image to clipboard.",
     toastUploaded: (n) => `Parsed ${n} Agilent .D run(s) locally in browser!`,
+    errNoSpec: "No mass spectrum selected to export or copy.",
+    errCopyUnsupported: "Clipboard image copy is not supported in this browser.",
+    errCopyFailed: "Failed to copy image to clipboard. Check browser permissions.",
     errNoValidD: "No valid Agilent .D folders (.ch / .MS) found in uploaded files.",
     errInvalidZip: "Invalid ZIP archive.",
     errEmptyQuery: "Please enter a formula, SMILES, or MW.",
@@ -1853,34 +1902,30 @@ function renderSpectrum(specDragBox = null) {
   const run = getActiveRun();
   const canvas = document.getElementById("specCanvas");
   const { ctx, w, h } = setupCanvas(canvas);
-  const rangeBadge = document.getElementById("specRangeBadge");
-  const bgBadge = document.getElementById("specBgBadge");
   const topBar = document.getElementById("topIonsBar");
 
   if (!run?.ms || !state.selectedRT) {
+    lastSpecData = null;
     ctx.fillStyle = "#94a3b8"; ctx.font = "12px sans-serif"; ctx.textAlign = "center";
     ctx.fillText(t("specEmpty"), w / 2, h / 2);
-    rangeBadge.textContent = "-"; bgBadge.classList.add("hidden");
     topBar.innerHTML = `<span style="font-size:11px;color:var(--muted);">${t("topIonsPrefix")}</span>`;
     return;
   }
 
   const sp = extractSpectrumJS(run.ms, state.selectedRT.start, state.selectedRT.end, state.bgRange?.start ?? null, state.bgRange?.end ?? null, state.msDelayMin);
-  lastSpecData = sp;
-  if (!sp || !sp.mz.length) {
+  lastSpecData = sp && sp.mz.length ? sp : null;
+  if (!lastSpecData) {
     ctx.fillStyle = "#94a3b8"; ctx.font = "12px sans-serif"; ctx.textAlign = "center";
     ctx.fillText(t("specNoData"), w / 2, h / 2);
     return;
   }
 
-  rangeBadge.textContent = sp.n_scans === 1 ? `RT ${sp.rt_start.toFixed(3)} min.` : `Avg ${sp.rt_start.toFixed(2)}–${sp.rt_end.toFixed(2)} min. (${sp.n_scans} scans)`;
-  if (sp.bg_scans > 0) { bgBadge.textContent = `${t("bgSubtracted")} (${sp.bg_scans})`; bgBadge.classList.remove("hidden"); }
-  else bgBadge.classList.add("hidden");
+  const rtLabel = sp.n_scans === 1 ? `RT ${sp.rt_start.toFixed(3)} min.` : `Avg ${sp.rt_start.toFixed(2)}–${sp.rt_end.toFixed(2)} min. (${sp.n_scans} scans)`;
 
   topBar.innerHTML = `<span style="font-size:11px;color:var(--muted);">${t("topIonsPrefix")}</span>` +
     sp.top.slice(0, 7).map((p) => `<button class="chip mono" onclick="addEIC(${p.mz.toFixed(1)}, 'm/z ${p.mz.toFixed(1)}')">${p.mz.toFixed(1)} <span style="color:#94a3b8;font-weight:400;">(${p.rel.toFixed(0)}%)</span></button>`).join("");
 
-  const padL = 52, padR = 14, padT = 18, padB = 34;
+  const padL = 52, padR = 14, padT = 28, padB = 34;
   const plotW = w - padL - padR, plotH = h - padT - padB;
   const x0 = state.specZoomX ? state.specZoomX[0] : Math.max(50, Math.floor(sp.mz[0] / 50) * 50);
   const x1 = state.specZoomX ? state.specZoomX[1] : Math.ceil(sp.mz[sp.mz.length - 1] / 100) * 100;
@@ -1913,6 +1958,30 @@ function renderSpectrum(specDragBox = null) {
     ctx.fillText(xt.toFixed(0), px, padT + plotH + 14);
   }
   ctx.strokeStyle = "#cbd5e1"; ctx.strokeRect(padL, padT, plotW, plotH);
+
+  // Draw RT (and optional BG) label below the header divider, directly above the spectrum box aligned to left edge (padL)
+  const drawPill = (x, y, text, bg, border, fg) => {
+    ctx.font = "700 10.5px ui-monospace, monospace";
+    const tw = ctx.measureText(text).width;
+    const pw = tw + 12, ph = 18, r = 4;
+    ctx.beginPath();
+    ctx.moveTo(x + r, y); ctx.lineTo(x + pw - r, y); ctx.quadraticCurveTo(x + pw, y, x + pw, y + r);
+    ctx.lineTo(x + pw, y + ph - r); ctx.quadraticCurveTo(x + pw, y + ph, x + pw - r, y + ph);
+    ctx.lineTo(x + r, y + ph); ctx.quadraticCurveTo(x, y + ph, x, y + ph - r);
+    ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+    ctx.fillStyle = bg; ctx.fill();
+    ctx.strokeStyle = border; ctx.lineWidth = 1; ctx.stroke();
+    ctx.fillStyle = fg; ctx.textAlign = "left";
+    ctx.fillText(text, x + 6, y + 12.5);
+    return pw;
+  };
+  let bx = padL;
+  bx += drawPill(bx, padT - 23, rtLabel, "#f0fdfa", "#99f6e4", "#0f766e") + 6;
+  if (sp.bg_scans > 0) {
+    drawPill(bx, padT - 23, `${t("bgSubtracted")} (${sp.bg_scans})`, "#fffbeb", "#fde68a", "#b45309");
+  }
+
   ctx.fillStyle = "#475569"; ctx.font = "600 10.5px sans-serif"; ctx.textAlign = "center";
   ctx.fillText("m/z", padL + plotW / 2, h - 4);
 
@@ -2680,7 +2749,36 @@ function initCanvasInteractions() {
   });
 }
 
-// === EXPORTS ===
+// === EXPORTS & CLIPBOARD IMAGE COPY ===
+function canvasWithWhiteBg(canvas) {
+  const out = document.createElement("canvas");
+  out.width = canvas.width;
+  out.height = canvas.height;
+  const c = out.getContext("2d");
+  c.fillStyle = "#ffffff";
+  c.fillRect(0, 0, out.width, out.height);
+  c.drawImage(canvas, 0, 0);
+  return out;
+}
+function canvasToPngDataUrl(canvas) {
+  return canvasWithWhiteBg(canvas).toDataURL("image/png");
+}
+function canvasToPngBlobSync(canvas) {
+  const dataUrl = canvasToPngDataUrl(canvas);
+  const b64 = dataUrl.split(",")[1];
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new Blob([bytes], { type: "image/png" });
+}
+function specFileStem() {
+  const sample = getActiveRun()?.metadata.sample_name || "lcms";
+  if (!lastSpecData) return `${sample}_spectrum`;
+  const rtTag = lastSpecData.n_scans === 1
+    ? `RT${lastSpecData.rt_start.toFixed(2)}`
+    : `RT${lastSpecData.rt_start.toFixed(2)}-${lastSpecData.rt_end.toFixed(2)}`;
+  return `${sample}_spectrum_${rtTag}`;
+}
 function exportCSV() {
   const run = getActiveRun(); if (!run) return;
   const rows = [["Run", "Peak #", "Label", "RT (min.)", "RT Start", "RT End", "Height", "Area", "Area %", "Base Peak m/z"]];
@@ -2691,8 +2789,8 @@ function exportCSV() {
 }
 function exportReportHTML() {
   const run = getActiveRun(); if (!run) return;
-  const imgUrl = document.getElementById("chromCanvas").toDataURL("image/png");
-  const specUrl = document.getElementById("specCanvas").toDataURL("image/png");
+  const imgUrl = canvasToPngDataUrl(document.getElementById("chromCanvas"));
+  const specUrl = canvasToPngDataUrl(document.getElementById("specCanvas"));
   const m = run.metadata;
   const html = `<!DOCTYPE html><html lang="${state.lang}"><head><meta charset="utf-8"><title>LC-MS Report — ${m.sample_name}</title>
   <style>body{font-family:-apple-system,sans-serif;max-width:920px;margin:24px auto;color:#0f172a}table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid #e2e8f0;padding:6px 10px;text-align:left}th{background:#f1f5f9}img{max-width:100%;border:1px solid #e2e8f0;border-radius:8px;margin:8px 0}</style></head>
@@ -2707,11 +2805,47 @@ function exportReportHTML() {
 }
 function exportChromPng() {
   const a = document.createElement("a");
-  a.href = document.getElementById("chromCanvas").toDataURL("image/png");
+  a.href = canvasToPngDataUrl(document.getElementById("chromCanvas"));
   a.download = `${getActiveRun()?.metadata.sample_name || "lcms"}_chromatogram.png`;
   a.click();
   toast(t("toastPng"));
 }
+function exportSpectrumPng() {
+  if (!lastSpecData) { toast(t("errNoSpec"), true); return; }
+  const a = document.createElement("a");
+  a.href = canvasToPngDataUrl(document.getElementById("specCanvas"));
+  a.download = `${specFileStem()}.png`;
+  a.click();
+  toast(t("toastSpecPng"));
+}
+function exportSpectrumCSV() {
+  if (!lastSpecData) { toast(t("errNoSpec"), true); return; }
+  const sp = lastSpecData;
+  const rows = [["m/z", "Intensity (Counts)", "Relative (%)"]];
+  for (let i = 0; i < sp.mz.length; i++) {
+    rows.push([sp.mz[i].toFixed(4), sp.intensity[i].toFixed(2), sp.rel[i].toFixed(3)]);
+  }
+  const csv = rows.map((r) => r.join(",")).join("\n");
+  downloadBlob(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }), `${specFileStem()}.csv`);
+  toast(t("toastSpecCsv"));
+}
+async function copyCanvasImage(canvasId, okKey, requireSpec = false) {
+  if (requireSpec && !lastSpecData) { toast(t("errNoSpec"), true); return; }
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  try {
+    if (!navigator.clipboard || typeof ClipboardItem === "undefined") {
+      throw new Error(t("errCopyUnsupported"));
+    }
+    const blob = canvasToPngBlobSync(canvas);
+    await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+    toast(t(okKey));
+  } catch (err) {
+    toast(err?.message || t("errCopyFailed"), true);
+  }
+}
+function copyChromImage() { return copyCanvasImage("chromCanvas", "toastCopyChrom", false); }
+function copySpecImage()  { return copyCanvasImage("specCanvas", "toastCopySpec", true); }
 function downloadBlob(blob, name) {
   const url = URL.createObjectURL(blob), a = document.createElement("a");
   a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
@@ -2803,6 +2937,14 @@ async function boot() {
   document.getElementById("btnExportCsv").onclick = exportCSV;
   document.getElementById("btnExportHtml").onclick = exportReportHTML;
   document.getElementById("btnExportPng").onclick = exportChromPng;
+  document.getElementById("btnCopyChromImg").onclick = copyChromImage;
+  document.getElementById("btnExportSpecPng").onclick = exportSpectrumPng;
+  document.getElementById("btnExportSpecCsv").onclick = exportSpectrumCSV;
+  document.getElementById("btnCopySpecImg").onclick = copySpecImage;
+  document.getElementById("btnQuickCopyChrom").onclick = copyChromImage;
+  document.getElementById("btnQuickPngChrom").onclick = exportChromPng;
+  document.getElementById("btnQuickCopySpec").onclick = copySpecImage;
+  document.getElementById("btnQuickPngSpec").onclick = exportSpectrumPng;
 
   // Peak overlay toggles
   document.getElementById("btnTogglePeakShade").onclick = () => { state.showPeakShade = !state.showPeakShade; syncPeakToggleBtns(); renderChromatogram(); };
