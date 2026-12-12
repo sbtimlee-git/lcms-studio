@@ -175,18 +175,64 @@
   }
   .chip-x { border: none; background: none; cursor: pointer; color: inherit; font-weight: 700; padding: 0 2px; }
 
-  .canvas-wrap { position: relative; width: 100%; user-select: none; }
+  .canvas-wrap { position: relative; width: 100%; user-select: none; max-width: 100%; }
+  .canvas-wrap.custom-width { border-right: 1px dashed #cbd5e1; }
   canvas { display: block; width: 100%; height: 100%; cursor: crosshair; }
   .tooltip {
     position: absolute; pointer-events: none; z-index: 15; display: none;
     background: rgba(15, 23, 42, 0.92); color: #fff; padding: 6px 9px; border-radius: 6px;
     font-size: 11px; line-height: 1.45; white-space: nowrap; box-shadow: 0 4px 12px rgba(0,0,0,0.18);
   }
+  /* Interactive drag-resize handles on charts */
+  .rz-b {
+    position: absolute; left: 0; right: 16px; bottom: 0; height: 7px;
+    cursor: ns-resize; z-index: 16;
+  }
+  .rz-b:hover, .rz-b.active { background: rgba(37, 99, 235, 0.16); }
+  .rz-r {
+    position: absolute; top: 0; bottom: 16px; right: 0; width: 7px;
+    cursor: ew-resize; z-index: 16;
+  }
+  .rz-r:hover, .rz-r.active { background: rgba(37, 99, 235, 0.16); }
+  .rz-se {
+    position: absolute; right: 0; bottom: 0; width: 16px; height: 16px;
+    cursor: nwse-resize; z-index: 17; display: flex; align-items: flex-end; justify-content: flex-end;
+    padding: 2px; color: #94a3b8;
+  }
+  .rz-se::before {
+    content: ""; width: 9px; height: 9px; display: block;
+    background: linear-gradient(135deg, transparent 0%, transparent 40%, #94a3b8 40%, #94a3b8 52%, transparent 52%, transparent 72%, #94a3b8 72%, #94a3b8 84%, transparent 84%);
+  }
+  .rz-se:hover::before, .rz-se.active::before {
+    background: linear-gradient(135deg, transparent 0%, transparent 40%, var(--blue) 40%, var(--blue) 52%, transparent 52%, transparent 72%, var(--blue) 72%, var(--blue) 84%, transparent 84%);
+  }
+  .rz-badge {
+    position: absolute; right: 20px; bottom: 8px; z-index: 18; pointer-events: none;
+    background: rgba(15, 23, 42, 0.85); color: #fff; font-size: 10px; font-weight: 600;
+    font-family: ui-monospace, monospace; padding: 2px 7px; border-radius: 4px;
+  }
+  /* Compact font-size stepper */
+  .font-ctrl {
+    display: inline-flex; align-items: center; gap: 1px;
+    border: 1px solid #cbd5e1; border-radius: 5px; background: #fff; padding: 1px 2px;
+  }
+  .font-ctrl-lbl { font-size: 10.5px; color: var(--muted); padding: 0 4px 0 3px; font-weight: 600; }
+  .font-ctrl-btn {
+    border: none; background: transparent; color: #334155; cursor: pointer;
+    font-size: 10.5px; font-weight: 700; padding: 2px 5px; border-radius: 4px; line-height: 1.1;
+  }
+  .font-ctrl-btn:hover { background: #f1f5f9; color: var(--blue); }
+  .font-ctrl-val {
+    border: none; background: transparent; color: #0f172a; cursor: pointer;
+    font-size: 10.5px; font-weight: 700; font-family: ui-monospace, monospace;
+    min-width: 34px; text-align: center; padding: 2px 2px; border-radius: 4px; line-height: 1.1;
+  }
+  .font-ctrl-val:hover { background: #eff6ff; color: var(--blue); }
 
-  .split-2 { display: grid; grid-template-columns: 7fr 5fr; gap: 14px; }
+  .split-2 { display: grid; grid-template-columns: 7fr 5fr; gap: 14px; align-items: start; }
   .split-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
   @media (max-width: 1180px) {
-    .split-2 { grid-template-columns: 1fr; }
+    .split-2 { grid-template-columns: 1fr !important; }
     .split-3 { grid-template-columns: 1fr; }
   }
 
@@ -292,11 +338,6 @@
           <span data-i18n="menuExportPng"></span>
           <span class="dropdown-sub">.png</span>
         </button>
-        <button class="dropdown-item" id="btnCopyChromImg" type="button">
-          <span data-i18n="menuCopyChrom"></span>
-          <span class="dropdown-sub">Copy</span>
-        </button>
-        <div class="dropdown-sep"></div>
         <button class="dropdown-item" id="btnExportSpecPng" type="button">
           <span data-i18n="menuExportSpecPng"></span>
           <span class="dropdown-sub">.png</span>
@@ -304,10 +345,6 @@
         <button class="dropdown-item" id="btnExportSpecCsv" type="button">
           <span data-i18n="menuExportSpecCsv"></span>
           <span class="dropdown-sub">.csv</span>
-        </button>
-        <button class="dropdown-item" id="btnCopySpecImg" type="button">
-          <span data-i18n="menuCopySpec"></span>
-          <span class="dropdown-sub">Copy</span>
         </button>
       </div>
     </div>
@@ -427,20 +464,28 @@
             <button class="btn btn-sm btn-toggle-on" id="btnTogglePeakPct" type="button" data-i18n="togglePeakPct"></button>
           </div>
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-            <span style="font-size:11px;color:#94a3b8;margin-right:4px;" data-i18n="zoomHint"></span>
+            <div class="font-ctrl">
+              <span class="font-ctrl-lbl" data-i18n="lblFont"></span>
+              <button class="font-ctrl-btn" id="btnChromFontDec" type="button">A−</button>
+              <button class="font-ctrl-val" id="btnChromFontReset" type="button" title="Reset 100%">100%</button>
+              <button class="font-ctrl-btn" id="btnChromFontInc" type="button">A+</button>
+            </div>
             <button class="btn btn-sm" id="btnQuickCopyChrom" type="button" data-i18n="btnCopyImg"></button>
-            <button class="btn btn-sm" id="btnQuickPngChrom" type="button">PNG</button>
           </div>
         </div>
         <div class="canvas-wrap" id="chromWrap" style="height:370px;">
           <canvas id="chromCanvas"></canvas>
           <div class="tooltip" id="chromTip"></div>
+          <div class="rz-b" data-rz-target="chrom" data-rz-dir="s" title="Drag to resize height (double-click to reset)"></div>
+          <div class="rz-r" data-rz-target="chrom" data-rz-dir="e" title="Drag to resize width (double-click to reset)"></div>
+          <div class="rz-se" data-rz-target="chrom" data-rz-dir="se" title="Drag to resize (double-click to reset)"></div>
+          <div class="rz-badge hidden" id="chromSizeBadge"></div>
         </div>
       </div>
 
-      <div class="split-2">
+      <div class="split-2" id="analyzeSplit2">
         <!-- Mass Spectrum -->
-        <div class="card" style="display:flex;flex-direction:column;">
+        <div class="card" id="specCard" style="display:flex;flex-direction:column;">
           <div class="card-head">
             <div class="card-title">
               <span data-i18n="titleSpectrum"></span>
@@ -450,13 +495,22 @@
               <button class="btn btn-sm btn-dark" id="btnSpecRel">%</button>
               <button class="btn btn-sm" id="btnSpecAbs">Counts</button>
               <button class="btn btn-sm" id="btnResetSpecZoom" data-i18n="btnFullMz"></button>
+              <div class="font-ctrl">
+                <span class="font-ctrl-lbl" data-i18n="lblFont"></span>
+                <button class="font-ctrl-btn" id="btnSpecFontDec" type="button">A−</button>
+                <button class="font-ctrl-val" id="btnSpecFontReset" type="button" title="Reset 100%">100%</button>
+                <button class="font-ctrl-btn" id="btnSpecFontInc" type="button">A+</button>
+              </div>
               <button class="btn btn-sm" id="btnQuickCopySpec" type="button" data-i18n="btnCopyShort"></button>
-              <button class="btn btn-sm" id="btnQuickPngSpec" type="button">PNG</button>
             </div>
           </div>
-          <div class="canvas-wrap" style="height:268px;">
+          <div class="canvas-wrap" id="specWrap" style="height:268px;">
             <canvas id="specCanvas"></canvas>
             <div class="tooltip" id="specTip"></div>
+            <div class="rz-b" data-rz-target="spec" data-rz-dir="s" title="Drag to resize height (double-click to reset)"></div>
+            <div class="rz-r" data-rz-target="spec" data-rz-dir="e" title="Drag to resize width (double-click to reset)"></div>
+            <div class="rz-se" data-rz-target="spec" data-rz-dir="se" title="Drag to resize (double-click to reset)"></div>
+            <div class="rz-badge hidden" id="specSizeBadge"></div>
           </div>
           <div style="padding:7px 12px;border-top:1px solid #f1f5f9;background:#f8fafc;display:flex;align-items:center;gap:5px;flex-wrap:wrap;" id="topIonsBar"></div>
         </div>
@@ -693,6 +747,7 @@ const I18N = {
     menuCopySpec: "매스 스펙트럼 이미지 복사",
     btnCopyImg: "이미지 복사",
     btnCopyShort: "복사",
+    lblFont: "글씨",
     dropTitle: "Agilent .zip 또는 .D 파일을 여기에 놓으세요",
     dropSub: "모든 데이터는 외부 전송 없이 브라우저 안에서 직접 파싱됩니다.",
     secSequence: "Runs",
@@ -832,6 +887,7 @@ const I18N = {
     menuCopySpec: "Copy Mass Spectrum Image",
     btnCopyImg: "Copy Image",
     btnCopyShort: "Copy",
+    lblFont: "Font",
     dropTitle: "Drop Agilent .zip or .D files here",
     dropSub: "All parsing and analysis runs 100% locally in your browser — zero server uploads.",
     secSequence: "Runs",
@@ -1006,6 +1062,12 @@ const state = {
   activeTab: "analyze",
   showUV: true, showTIC: true, showBPC: false, showBL: false,
   showPeakShade: true, showPeakName: true, showPeakRt: true, showPeakPct: true,
+  chromFontScale: 1.0,
+  specFontScale: 1.0,
+  chromWidth: null,
+  chromHeight: null,
+  specWidth: null,
+  specHeight: null,
   baselineCorrect: true,
   msDelayMin: 0.05,
   smoothWindow: 0,
@@ -1660,11 +1722,28 @@ function renderChromatogram(dragBox = null) {
   if (hasEIC) panels.push("EIC");
   if (!panels.length && run.uv) panels.push("UV");
 
-  wrap.style.height = (panels.length >= 3 ? 430 : panels.length === 2 ? 360 : 270) + "px";
+  const defaultH = panels.length >= 3 ? 430 : panels.length === 2 ? 360 : 270;
+  wrap.style.height = (state.chromHeight || defaultH) + "px";
+  wrap.style.width = state.chromWidth ? (state.chromWidth + "px") : "100%";
+  wrap.classList.toggle("custom-width", Boolean(state.chromWidth));
   const { ctx, w, h } = setupCanvas(canvas);
 
-  const padL = 62, padR = 16, padT = 18, padB = 34, gap = 22;
-  const plotW = w - padL - padR, panelH = (h - padT - padB - gap * (panels.length - 1)) / panels.length;
+  const fs = state.chromFontScale || 1.0;
+  const fYTick = +(10 * fs).toFixed(1);
+  const fYTitle = +(10.5 * fs).toFixed(1);
+  const fLegend = +(10 * fs).toFixed(1);
+  const fPkName = +(10 * fs).toFixed(1);
+  const fPkMeta = +(9.5 * fs).toFixed(1);
+  const fXTick = +(10.5 * fs).toFixed(1);
+  const fXTitle = +(11 * fs).toFixed(1);
+
+  const padL = Math.round(60 * Math.max(0.8, fs));
+  const padR = Math.round(20 * Math.max(0.9, fs));
+  const padT = Math.round(20 * Math.max(0.85, fs));
+  const padB = Math.round(36 * Math.max(0.85, fs));
+  const gap = Math.round(22 * Math.max(0.85, fs));
+  const plotW = Math.max(80, w - padL - padR);
+  const panelH = Math.max(36, (h - padT - padB - gap * (panels.length - 1)) / panels.length);
 
   let fullMin = 0, fullMax = 13;
   if (run.uv?.rt.length) { fullMin = run.uv.rt[0]; fullMax = run.uv.rt[run.uv.rt.length - 1]; }
@@ -1679,7 +1758,7 @@ function renderChromatogram(dragBox = null) {
   const bpcArr = (hasMS && state.showBPC) ? movingSmooth(run.ms.bpc, state.smoothWindow) : null;
   const eicList = hasEIC ? state.eicTargets.map((et) => ({ ...et, ...extractEICJS(run.ms, et.mz, et.tolerance, state.msDelayMin, state.smoothWindow) })) : [];
 
-  const fullTop = padT, fullBot = h - padB;
+  const fullTop = padT, fullBot = padT + panels.length * panelH + (panels.length - 1) * gap;
 
   // Background subtraction region highlight (only when explicitly set)
   if (state.bgRange) {
@@ -1688,7 +1767,7 @@ function renderChromatogram(dragBox = null) {
     if (bx1 > bx0) { ctx.fillStyle = "rgba(245, 158, 11, 0.14)"; ctx.fillRect(bx0, fullTop, bx1 - bx0, fullBot - fullTop); }
   }
 
-  const xTicks = niceTicks(x0, x1, 8);
+  const xTicks = niceTicks(x0, x1, Math.max(4, Math.min(8, Math.round(plotW / (72 * fs)))));
   const drawSeries = (rtArr, yArr, yMin, yMax, top, ph, color, lw = 1.5, fill = null, dash = []) => {
     ctx.save(); ctx.beginPath(); ctx.rect(padL, top, plotW, ph); ctx.clip();
     ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.setLineDash(dash); ctx.beginPath();
@@ -1723,8 +1802,8 @@ function renderChromatogram(dragBox = null) {
     let yMin = 0, yMax = 1, yTitle = "", legendItems = [];
     if (pType === "UV" && uvProc) {
       const hasMeta = state.showPeakRt || state.showPeakPct;
-      const neededPx = (state.showPeakName && hasMeta) ? 34 : (state.showPeakName || hasMeta) ? 20 : 12;
-      const uvHead = panelH > neededPx + 24 ? panelH / (panelH - neededPx) : 1.38;
+      const neededPx = (state.showPeakName && hasMeta) ? Math.round(34 * fs) : (state.showPeakName || hasMeta) ? Math.round(20 * fs) : 12;
+      const uvHead = panelH > neededPx + 24 ? panelH / (panelH - neededPx) : 1.45;
       [yMin, yMax] = rangeY(run.uv.rt, uvProc.y, uvHead);
       yTitle = `UV ${run.uv.wavelength || ""}nm (${run.uv.units})`;
       legendItems.push({ label: run.uv.label, color: "#2563eb" });
@@ -1749,24 +1828,27 @@ function renderChromatogram(dragBox = null) {
     panelGeoms.push({ pType, top, bot, yMin, yMax, pxToY, yToPx });
 
     ctx.strokeStyle = "#f1f5f9"; ctx.lineWidth = 1;
-    for (const yt of niceTicks(yMin, yMax, 4)) {
+    const yTickCount = Math.max(2, Math.min(5, Math.round(panelH / (28 * fs))));
+    for (const yt of niceTicks(yMin, yMax, yTickCount)) {
       const py = yToPx(yt);
       if (py < top - 1 || py > bot + 1) continue;
       ctx.beginPath(); ctx.moveTo(padL, py); ctx.lineTo(padL + plotW, py); ctx.stroke();
-      ctx.fillStyle = "#64748b"; ctx.font = "10px ui-monospace, monospace"; ctx.textAlign = "right";
-      ctx.fillText(fmtNum(yt), padL - 6, py + 3);
+      ctx.fillStyle = "#64748b"; ctx.font = `${fYTick}px ui-monospace, monospace`; ctx.textAlign = "right";
+      ctx.fillText(fmtNum(yt), padL - 6, py + Math.round(3.5 * fs));
     }
     for (const xt of xTicks) { const px = xToPx(xt); ctx.beginPath(); ctx.moveTo(px, top); ctx.lineTo(px, bot); ctx.stroke(); }
     ctx.strokeStyle = "#cbd5e1"; ctx.strokeRect(padL, top, plotW, panelH);
 
-    ctx.font = "600 10.5px sans-serif"; ctx.textAlign = "left";
+    const hdrBaseY = top - Math.round(4 * Math.max(0.85, fs));
+    ctx.font = `600 ${fYTitle}px sans-serif`; ctx.textAlign = "left";
     let lx = padL + 6;
-    ctx.fillStyle = "#334155"; ctx.fillText(yTitle, lx, top - 4);
-    lx += ctx.measureText(yTitle).width + 14;
+    ctx.fillStyle = "#334155"; ctx.fillText(yTitle, lx, hdrBaseY);
+    lx += ctx.measureText(yTitle).width + Math.round(14 * fs);
+    const swW = Math.round(10 * fs), swH = Math.max(2.5, Math.round(3 * fs));
     for (const li of legendItems) {
-      ctx.fillStyle = li.color; ctx.fillRect(lx, top - 11, 10, 3);
-      ctx.fillStyle = "#475569"; ctx.font = "10px sans-serif"; ctx.fillText(li.label, lx + 13, top - 4);
-      lx += ctx.measureText(li.label).width + 24;
+      ctx.fillStyle = li.color; ctx.fillRect(lx, hdrBaseY - Math.round(5.5 * fs), swW, swH);
+      ctx.fillStyle = "#475569"; ctx.font = `${fLegend}px sans-serif`; ctx.fillText(li.label, lx + swW + Math.round(4 * fs), hdrBaseY);
+      lx += ctx.measureText(li.label).width + swW + Math.round(14 * fs);
     }
 
     if (pType === "UV" && uvProc) {
@@ -1789,26 +1871,27 @@ function renderChromatogram(dragBox = null) {
         const metaTxt = parts.join(" ");
         if ((showName || metaTxt) && allowed.has(p.peak_no) && p.rt >= x0 && p.rt <= x1) {
           const px = xToPx(p.rt);
-          const basePy = yToPx(p.height) - 6;
+          const basePy = yToPx(p.height) - Math.round(6 * fs);
+          const nameGap = Math.round(12 * fs);
           ctx.textAlign = "center";
           if (showName && metaTxt) {
-            const metaPy = Math.max(top + 26, Math.min(bot - 6, basePy));
-            const namePy = metaPy - 12;
+            const metaPy = Math.max(top + Math.round(26 * fs), Math.min(bot - 6, basePy));
+            const namePy = metaPy - nameGap;
             ctx.fillStyle = "#1d4ed8";
-            ctx.font = "700 10px -apple-system, BlinkMacSystemFont, sans-serif";
+            ctx.font = `700 ${fPkName}px -apple-system, BlinkMacSystemFont, sans-serif`;
             ctx.fillText(nameTxt, px, namePy);
             ctx.fillStyle = "#1e293b";
-            ctx.font = "600 9.5px ui-monospace, monospace";
+            ctx.font = `600 ${fPkMeta}px ui-monospace, monospace`;
             ctx.fillText(metaTxt, px, metaPy);
           } else if (showName) {
-            const namePy = Math.max(top + 15, Math.min(bot - 6, basePy));
+            const namePy = Math.max(top + Math.round(15 * fs), Math.min(bot - 6, basePy));
             ctx.fillStyle = "#1d4ed8";
-            ctx.font = "700 10px -apple-system, BlinkMacSystemFont, sans-serif";
+            ctx.font = `700 ${fPkName}px -apple-system, BlinkMacSystemFont, sans-serif`;
             ctx.fillText(nameTxt, px, namePy);
           } else {
-            const metaPy = Math.max(top + 15, Math.min(bot - 6, basePy));
+            const metaPy = Math.max(top + Math.round(15 * fs), Math.min(bot - 6, basePy));
             ctx.fillStyle = "#1e293b";
-            ctx.font = "600 9.5px ui-monospace, monospace";
+            ctx.font = `600 ${fPkMeta}px ui-monospace, monospace`;
             ctx.fillText(metaTxt, px, metaPy);
           }
         }
@@ -1861,10 +1944,10 @@ function renderChromatogram(dragBox = null) {
     }
   }
 
-  ctx.fillStyle = "#475569"; ctx.font = "10.5px ui-monospace, monospace"; ctx.textAlign = "center";
-  for (const xt of xTicks) ctx.fillText(xt.toFixed(1), xToPx(xt), fullBot + 14);
-  ctx.font = "600 11px sans-serif";
-  ctx.fillText("Retention Time (min.)", padL + plotW / 2, h - 4);
+  ctx.fillStyle = "#475569"; ctx.font = `${fXTick}px ui-monospace, monospace`; ctx.textAlign = "center";
+  for (const xt of xTicks) ctx.fillText(xt.toFixed(1), xToPx(xt), fullBot + Math.round(14 * fs));
+  ctx.font = `600 ${fXTitle}px sans-serif`;
+  ctx.fillText("Retention Time (min.)", padL + plotW / 2, h - Math.round(4 * Math.min(1.2, fs)));
 
   // Active drag overlay box
   if (dragBox) {
@@ -1901,6 +1984,12 @@ function renderChromatogram(dragBox = null) {
 function renderSpectrum(specDragBox = null) {
   const run = getActiveRun();
   const canvas = document.getElementById("specCanvas");
+  const wrap = document.getElementById("specWrap");
+  if (wrap) {
+    wrap.style.height = (state.specHeight || 268) + "px";
+    wrap.style.width = state.specWidth ? (state.specWidth + "px") : "100%";
+    wrap.classList.toggle("custom-width", Boolean(state.specWidth));
+  }
   const { ctx, w, h } = setupCanvas(canvas);
   const topBar = document.getElementById("topIonsBar");
 
@@ -1925,16 +2014,28 @@ function renderSpectrum(specDragBox = null) {
   topBar.innerHTML = `<span style="font-size:11px;color:var(--muted);">${t("topIonsPrefix")}</span>` +
     sp.top.slice(0, 7).map((p) => `<button class="chip mono" onclick="addEIC(${p.mz.toFixed(1)}, 'm/z ${p.mz.toFixed(1)}')">${p.mz.toFixed(1)} <span style="color:#94a3b8;font-weight:400;">(${p.rel.toFixed(0)}%)</span></button>`).join("");
 
-  const padL = 52, padR = 14, padT = 28, padB = 34;
-  const plotW = w - padL - padR, plotH = h - padT - padB;
+  const fs = state.specFontScale || 1.0;
+  const fTick = +(10 * fs).toFixed(1);
+  const fTitle = +(10.5 * fs).toFixed(1);
+  const fPill = +(10.5 * fs).toFixed(1);
+  const fPeak = +(10 * fs).toFixed(1);
+
+  const pillH = Math.round(18 * fs);
+  const padL = Math.round(52 * Math.max(0.8, fs));
+  const padR = Math.round(14 * Math.max(0.9, fs));
+  const padT = pillH + 10;
+  const padB = Math.round(34 * Math.max(0.85, fs));
+  const plotW = Math.max(80, w - padL - padR), plotH = Math.max(60, h - padT - padB);
   const x0 = state.specZoomX ? state.specZoomX[0] : Math.max(50, Math.floor(sp.mz[0] / 50) * 50);
   const x1 = state.specZoomX ? state.specZoomX[1] : Math.ceil(sp.mz[sp.mz.length - 1] / 100) * 100;
   const vals = state.specRel ? sp.rel : sp.intensity;
 
-  let yMin = 0, yMax = state.specRel ? 114 : 1;
+  const neededTopPx = Math.round(18 * fs);
+  const headMult = plotH > neededTopPx + 24 ? plotH / (plotH - neededTopPx) : 1.32;
+  let yMin = 0, yMax = state.specRel ? (100 * headMult) : 1;
   if (!state.specRel) {
     for (let i = 0; i < sp.mz.length; i++) if (sp.mz[i] >= x0 && sp.mz[i] <= x1 && vals[i] > yMax) yMax = vals[i];
-    yMax *= 1.15;
+    yMax *= headMult;
   }
   if (state.specZoomY) { [yMin, yMax] = state.specZoomY; }
 
@@ -1944,26 +2045,29 @@ function renderSpectrum(specDragBox = null) {
   const pxToY = (py) => yMin + (padT + plotH - py) / plotH * (yMax - yMin);
 
   ctx.strokeStyle = "#f1f5f9"; ctx.lineWidth = 1;
-  for (const yt of niceTicks(yMin, yMax, 4)) {
+  const yTickCount = Math.max(2, Math.min(5, Math.round(plotH / (36 * fs))));
+  for (const yt of niceTicks(yMin, yMax, yTickCount)) {
     const py = yToPx(yt);
     if (py < padT - 1 || py > padT + plotH + 1) continue;
     ctx.beginPath(); ctx.moveTo(padL, py); ctx.lineTo(padL + plotW, py); ctx.stroke();
-    ctx.fillStyle = "#64748b"; ctx.font = "10px ui-monospace, monospace"; ctx.textAlign = "right";
-    ctx.fillText(fmtNum(yt), padL - 6, py + 3);
+    ctx.fillStyle = "#64748b"; ctx.font = `${fTick}px ui-monospace, monospace`; ctx.textAlign = "right";
+    ctx.fillText(fmtNum(yt), padL - 6, py + Math.round(3.5 * fs));
   }
-  for (const xt of niceTicks(x0, x1, 7)) {
+  const xTickCount = Math.max(3, Math.min(8, Math.round(plotW / (68 * fs))));
+  for (const xt of niceTicks(x0, x1, xTickCount)) {
     const px = xToPx(xt);
     ctx.beginPath(); ctx.moveTo(px, padT); ctx.lineTo(px, padT + plotH); ctx.stroke();
-    ctx.fillStyle = "#64748b"; ctx.font = "10px ui-monospace, monospace"; ctx.textAlign = "center";
-    ctx.fillText(xt.toFixed(0), px, padT + plotH + 14);
+    ctx.fillStyle = "#64748b"; ctx.font = `${fTick}px ui-monospace, monospace`; ctx.textAlign = "center";
+    ctx.fillText(xt.toFixed(0), px, padT + plotH + Math.round(14 * fs));
   }
   ctx.strokeStyle = "#cbd5e1"; ctx.strokeRect(padL, padT, plotW, plotH);
 
   // Draw RT (and optional BG) label below the header divider, directly above the spectrum box aligned to left edge (padL)
   const drawPill = (x, y, text, bg, border, fg) => {
-    ctx.font = "700 10.5px ui-monospace, monospace";
+    ctx.font = `700 ${fPill}px ui-monospace, monospace`;
     const tw = ctx.measureText(text).width;
-    const pw = tw + 12, ph = 18, r = 4;
+    const padX = Math.round(6 * fs);
+    const pw = tw + padX * 2, ph = pillH, r = 4;
     ctx.beginPath();
     ctx.moveTo(x + r, y); ctx.lineTo(x + pw - r, y); ctx.quadraticCurveTo(x + pw, y, x + pw, y + r);
     ctx.lineTo(x + pw, y + ph - r); ctx.quadraticCurveTo(x + pw, y + ph, x + pw - r, y + ph);
@@ -1973,17 +2077,18 @@ function renderSpectrum(specDragBox = null) {
     ctx.fillStyle = bg; ctx.fill();
     ctx.strokeStyle = border; ctx.lineWidth = 1; ctx.stroke();
     ctx.fillStyle = fg; ctx.textAlign = "left";
-    ctx.fillText(text, x + 6, y + 12.5);
+    ctx.fillText(text, x + padX, y + Math.round(ph * 0.71));
     return pw;
   };
   let bx = padL;
-  bx += drawPill(bx, padT - 23, rtLabel, "#f0fdfa", "#99f6e4", "#0f766e") + 6;
+  const pillY = padT - pillH - 5;
+  bx += drawPill(bx, pillY, rtLabel, "#f0fdfa", "#99f6e4", "#0f766e") + 6;
   if (sp.bg_scans > 0) {
-    drawPill(bx, padT - 23, `${t("bgSubtracted")} (${sp.bg_scans})`, "#fffbeb", "#fde68a", "#b45309");
+    drawPill(bx, pillY, `${t("bgSubtracted")} (${sp.bg_scans})`, "#fffbeb", "#fde68a", "#b45309");
   }
 
-  ctx.fillStyle = "#475569"; ctx.font = "600 10.5px sans-serif"; ctx.textAlign = "center";
-  ctx.fillText("m/z", padL + plotW / 2, h - 4);
+  ctx.fillStyle = "#475569"; ctx.font = `600 ${fTitle}px sans-serif`; ctx.textAlign = "center";
+  ctx.fillText("m/z", padL + plotW / 2, h - Math.round(4 * Math.min(1.2, fs)));
 
   ctx.save(); ctx.beginPath(); ctx.rect(padL, padT, plotW, plotH); ctx.clip();
   ctx.strokeStyle = "#0f766e"; ctx.lineWidth = 1.4; ctx.beginPath();
@@ -1995,15 +2100,18 @@ function renderSpectrum(specDragBox = null) {
   }
   ctx.stroke();
 
-  const minSep = (x1 - x0) * 0.06, labeled = [];
-  ctx.fillStyle = "#0f172a"; ctx.font = "600 10px ui-monospace, monospace"; ctx.textAlign = "center";
+  const minSep = (x1 - x0) * Math.min(0.18, 0.06 * Math.max(0.9, fs)), labeled = [];
+  ctx.fillStyle = "#0f172a"; ctx.font = `600 ${fPeak}px ui-monospace, monospace`; ctx.textAlign = "center";
   for (const p of sp.top) {
     if (p.mz < x0 || p.mz > x1) continue;
     if (labeled.every((m) => Math.abs(m - p.mz) >= minSep)) {
       labeled.push(p.mz);
       const val = state.specRel ? p.rel : p.intensity;
-      const py = Math.max(padT + 11, yToPx(val) - 4);
-      if (py <= padT + plotH) ctx.fillText(p.mz.toFixed(1), xToPx(p.mz), py);
+      const lbl = p.mz.toFixed(1);
+      const halfW = ctx.measureText(lbl).width / 2;
+      const lx = Math.max(padL + halfW + 2, Math.min(padL + plotW - halfW - 2, xToPx(p.mz)));
+      const py = Math.max(padT + Math.round(11 * fs), yToPx(val) - Math.round(4 * fs));
+      if (py <= padT + plotH) ctx.fillText(lbl, lx, py);
       if (labeled.length >= 7) break;
     }
   }
@@ -2749,22 +2857,12 @@ function initCanvasInteractions() {
   });
 }
 
-// === EXPORTS & CLIPBOARD IMAGE COPY ===
-function canvasWithWhiteBg(canvas) {
-  const out = document.createElement("canvas");
-  out.width = canvas.width;
-  out.height = canvas.height;
-  const c = out.getContext("2d");
-  c.fillStyle = "#ffffff";
-  c.fillRect(0, 0, out.width, out.height);
-  c.drawImage(canvas, 0, 0);
-  return out;
-}
+// === EXPORTS & CLIPBOARD IMAGE COPY (TRANSPARENT PNG) ===
 function canvasToPngDataUrl(canvas) {
-  return canvasWithWhiteBg(canvas).toDataURL("image/png");
+  return canvas.toDataURL("image/png");
 }
 function canvasToPngBlobSync(canvas) {
-  const dataUrl = canvasToPngDataUrl(canvas);
+  const dataUrl = canvas.toDataURL("image/png");
   const b64 = dataUrl.split(",")[1];
   const bin = atob(b64);
   const bytes = new Uint8Array(bin.length);
@@ -2851,6 +2949,107 @@ function downloadBlob(blob, name) {
   a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
 }
 
+// === INTERACTIVE CHART DRAG-RESIZERS ===
+function initChartResizers() {
+  const handles = document.querySelectorAll("[data-rz-target]");
+  handles.forEach((handle) => {
+    const target = handle.dataset.rzTarget; // "chrom" | "spec"
+    const dir = handle.dataset.rzDir;       // "s" | "e" | "se"
+    const wrap = document.getElementById(target === "chrom" ? "chromWrap" : "specWrap");
+    const badge = document.getElementById(target === "chrom" ? "chromSizeBadge" : "specSizeBadge");
+
+    handle.addEventListener("dblclick", (e) => {
+      e.preventDefault(); e.stopPropagation();
+      if (target === "chrom") {
+        state.chromWidth = null; state.chromHeight = null;
+        renderChromatogram();
+      } else {
+        state.specWidth = null; state.specHeight = null;
+        const split = document.getElementById("analyzeSplit2");
+        if (split) split.style.gridTemplateColumns = "";
+        renderSpectrum();
+      }
+    });
+
+    handle.addEventListener("mousedown", (e) => {
+      e.preventDefault(); e.stopPropagation();
+      const startX = e.clientX, startY = e.clientY;
+      const startRect = wrap.getBoundingClientRect();
+      const startW = startRect.width, startH = startRect.height;
+      handle.classList.add("active");
+      document.body.style.userSelect = "none";
+      document.body.style.cursor = dir === "s" ? "ns-resize" : dir === "e" ? "ew-resize" : "nwse-resize";
+      let rafId = null;
+
+      const updateBadge = () => {
+        const r = wrap.getBoundingClientRect();
+        badge.textContent = `${Math.round(r.width)} × ${Math.round(r.height)} px`;
+        badge.classList.remove("hidden");
+      };
+      updateBadge();
+
+      const onMove = (ev) => {
+        const dx = ev.clientX - startX, dy = ev.clientY - startY;
+        if (target === "chrom") {
+          if (dir === "s" || dir === "se") {
+            state.chromHeight = Math.max(200, Math.min(900, Math.round(startH + dy)));
+          }
+          if (dir === "e" || dir === "se") {
+            const maxW = wrap.parentElement.clientWidth;
+            const newW = Math.max(320, Math.min(maxW, Math.round(startW + dx)));
+            state.chromWidth = newW >= maxW - 4 ? null : newW;
+          }
+        } else {
+          if (dir === "s" || dir === "se") {
+            state.specHeight = Math.max(180, Math.min(760, Math.round(startH + dy)));
+          }
+          if (dir === "e" || dir === "se") {
+            const split = document.getElementById("analyzeSplit2");
+            if (split && window.innerWidth > 1180) {
+              const maxColW = Math.max(380, split.clientWidth - 314);
+              const newW = Math.max(260, Math.min(maxColW, Math.round(startW + dx)));
+              if (newW >= 380) {
+                split.style.gridTemplateColumns = `${newW}px minmax(280px, 1fr)`;
+                state.specWidth = null;
+              } else {
+                split.style.gridTemplateColumns = "380px minmax(280px, 1fr)";
+                state.specWidth = newW;
+              }
+            } else {
+              const maxW = wrap.parentElement.clientWidth;
+              const newW = Math.max(260, Math.min(maxW, Math.round(startW + dx)));
+              state.specWidth = newW >= maxW - 4 ? null : newW;
+            }
+          }
+        }
+        if (!rafId) {
+          rafId = requestAnimationFrame(() => {
+            rafId = null;
+            if (target === "chrom") renderChromatogram();
+            else renderSpectrum();
+            updateBadge();
+          });
+        }
+      };
+
+      const onUp = () => {
+        window.removeEventListener("mousemove", onMove);
+        window.removeEventListener("mouseup", onUp);
+        if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+        handle.classList.remove("active");
+        document.body.style.userSelect = "";
+        document.body.style.cursor = "";
+        badge.classList.add("hidden");
+        if (target === "chrom") renderChromatogram();
+        else renderSpectrum();
+      };
+
+      window.addEventListener("mousemove", onMove);
+      window.addEventListener("mouseup", onUp);
+    });
+  });
+}
+
 // === FILE UPLOADS ===
 async function handleUploadFiles(fileList) {
   if (!fileList?.length) return;
@@ -2934,17 +3133,35 @@ async function boot() {
   document.getElementById("btnUploadFolder").onclick = () => document.getElementById("folderInput").click();
   document.getElementById("zipInput").onchange = (e) => { handleUploadFiles(e.target.files); e.target.value = ""; };
   document.getElementById("folderInput").onchange = (e) => { handleUploadFiles(e.target.files); e.target.value = ""; };
+  // Export dropdown (file downloads only)
   document.getElementById("btnExportCsv").onclick = exportCSV;
   document.getElementById("btnExportHtml").onclick = exportReportHTML;
   document.getElementById("btnExportPng").onclick = exportChromPng;
-  document.getElementById("btnCopyChromImg").onclick = copyChromImage;
   document.getElementById("btnExportSpecPng").onclick = exportSpectrumPng;
   document.getElementById("btnExportSpecCsv").onclick = exportSpectrumCSV;
-  document.getElementById("btnCopySpecImg").onclick = copySpecImage;
+  // On-card image copy buttons
   document.getElementById("btnQuickCopyChrom").onclick = copyChromImage;
-  document.getElementById("btnQuickPngChrom").onclick = exportChromPng;
   document.getElementById("btnQuickCopySpec").onclick = copySpecImage;
-  document.getElementById("btnQuickPngSpec").onclick = exportSpectrumPng;
+
+  // Per-chart font scale controls (60% – 220%, step 10%)
+  const setChromFontScale = (v) => {
+    state.chromFontScale = Math.max(0.6, Math.min(2.2, Math.round(v * 10) / 10));
+    document.getElementById("btnChromFontReset").textContent = Math.round(state.chromFontScale * 100) + "%";
+    renderChromatogram();
+  };
+  const setSpecFontScale = (v) => {
+    state.specFontScale = Math.max(0.6, Math.min(2.2, Math.round(v * 10) / 10));
+    document.getElementById("btnSpecFontReset").textContent = Math.round(state.specFontScale * 100) + "%";
+    renderSpectrum();
+  };
+  document.getElementById("btnChromFontDec").onclick = () => setChromFontScale(state.chromFontScale - 0.1);
+  document.getElementById("btnChromFontInc").onclick = () => setChromFontScale(state.chromFontScale + 0.1);
+  document.getElementById("btnChromFontReset").onclick = () => setChromFontScale(1.0);
+  document.getElementById("btnSpecFontDec").onclick = () => setSpecFontScale(state.specFontScale - 0.1);
+  document.getElementById("btnSpecFontInc").onclick = () => setSpecFontScale(state.specFontScale + 0.1);
+  document.getElementById("btnSpecFontReset").onclick = () => setSpecFontScale(1.0);
+
+  initChartResizers();
 
   // Peak overlay toggles
   document.getElementById("btnTogglePeakShade").onclick = () => { state.showPeakShade = !state.showPeakShade; syncPeakToggleBtns(); renderChromatogram(); };
